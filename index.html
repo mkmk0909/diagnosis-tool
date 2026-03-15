@@ -1,1484 +1,1283 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>売れる仕組みチェックリスト — 自己診断ツール</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-  <style>
-    /* ============================================================
-       CSS Custom Properties (tokens.json 準拠)
-       ============================================================ */
-    :root {
-      --bg-dark: #0D1117;
-      --bg-card: #161B2E;
-      --bg-elevated: #1E2438;
-      --bg-overlay: rgba(13, 17, 23, 0.85);
-
-      --text-primary: #F0F0F0;
-      --text-body: #A0A8B8;
-      --text-muted: #6B7280;
-      --text-inverse: #0D1117;
-
-      --accent-lavender: #9B8FD4;
-      --accent-blue: #7DC4E4;
-      --accent-mint: #00D4AA;
-      --on-mint: #0D1117;
-
-      --color-yes: #34D399;
-      --color-no: #F87171;
-
-      --border-subtle: rgba(155, 143, 212, 0.15);
-      --border-medium: rgba(155, 143, 212, 0.3);
-
-      --gradient-main: linear-gradient(135deg, #9B8FD4 0%, #7DC4E4 100%);
-      --gradient-hero: linear-gradient(135deg, #0D1117 0%, #1a1f35 100%);
-      --gradient-cta: linear-gradient(180deg, #0a0e1a 0%, #020239 50%, #0D1117 100%);
-
-      --shadow-sm: 0 4px 16px rgba(155, 143, 212, 0.15);
-      --shadow-md: 0 8px 32px rgba(155, 143, 212, 0.3);
-      --shadow-glow: 0 0 40px rgba(155, 143, 212, 0.2);
-      --shadow-mint: 0 4px 20px rgba(0, 212, 170, 0.35);
-      --shadow-mint-hover: 0 8px 32px rgba(0, 212, 170, 0.5);
-
-      --font-jp: 'Noto Sans JP', system-ui, sans-serif;
-      --font-en: 'Manrope', system-ui, sans-serif;
-
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --radius-pill: 50px;
-
-      --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    /* ============================================================
-       Reset & Base
-       ============================================================ */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: var(--font-jp);
-      font-size: 16px;
-      line-height: 1.8;
-      color: var(--text-body);
-      background: var(--bg-dark);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    /* ============================================================
-       Layout
-       ============================================================ */
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    .screen {
-      display: none;
-      animation: fadeUp 0.6s var(--ease-entrance) both;
-    }
-    .screen.active { display: block; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(24px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ============================================================
-       Hero
-       ============================================================ */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--gradient-hero);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero::before {
-      content: '';
-      position: absolute;
-      top: -40%; left: -20%;
-      width: 600px; height: 600px;
-      background: radial-gradient(circle, rgba(155, 143, 212, 0.08) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .hero-content {
-      text-align: center;
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero-label {
-      display: inline-block;
-      font-family: var(--font-en);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--accent-lavender);
-      margin-bottom: 24px;
-      background: rgba(155, 143, 212, 0.1);
-      padding: 6px 20px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .hero h1 {
-      font-size: clamp(28px, 6vw, 42px);
-      font-weight: 900;
-      color: var(--text-primary);
-      line-height: 1.3;
-      margin-bottom: 16px;
-    }
-
-    .hero h1 span {
-      background: var(--gradient-main);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .hero-sub {
-      font-size: 16px;
-      color: var(--text-body);
-      max-width: 480px;
-      margin: 0 auto 12px;
-      line-height: 1.7;
-    }
-
-    .hero-meta {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-bottom: 40px;
-    }
-
-    .hero-quote {
-      max-width: 520px;
-      margin: 0 auto 40px;
-      padding: 20px 24px;
-      background: rgba(155, 143, 212, 0.06);
-      border-left: 3px solid var(--accent-lavender);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      text-align: left;
-      font-size: 15px;
-      color: var(--text-body);
-      line-height: 1.8;
-    }
-
-    .hero-quote strong {
-      color: var(--text-primary);
-    }
-
-    /* ============================================================
-       Buttons
-       ============================================================ */
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--accent-mint);
-      color: var(--on-mint);
-      font-family: var(--font-jp);
-      font-size: 18px;
-      font-weight: 700;
-      padding: 16px 48px;
-      border: none;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      box-shadow: var(--shadow-mint);
-      transition: all 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-mint-hover);
-    }
-
-    .btn-primary::after {
-      content: '';
-      position: absolute;
-      top: 0; left: -100%;
-      width: 100%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-      animation: shiny 3s infinite;
-    }
-
-    @keyframes shiny {
-      0% { left: -100%; }
-      20% { left: 100%; }
-      100% { left: 100%; }
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: transparent;
-      color: var(--accent-lavender);
-      font-family: var(--font-jp);
-      font-size: 16px;
-      font-weight: 700;
-      padding: 14px 40px;
-      border: 2px solid var(--accent-lavender);
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .btn-secondary:hover {
-      background: rgba(155, 143, 212, 0.1);
-      transform: translateY(-2px);
-    }
-
-    /* ============================================================
-       Progress Bar
-       ============================================================ */
-    .progress-bar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(13, 17, 23, 0.95);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 16px 0;
-    }
-
-    .progress-inner {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0;
-      max-width: 400px;
-      margin: 0 auto;
-    }
-
-    .progress-step {
-      display: flex;
-      align-items: center;
-      gap: 0;
-    }
-
-    .step-circle {
-      width: 36px; height: 36px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-      border: 2px solid var(--border-medium);
-      color: var(--text-muted);
-      background: var(--bg-dark);
-      transition: all 0.4s var(--ease-entrance);
-      flex-shrink: 0;
-    }
-
-    .step-circle.active {
-      border-color: var(--accent-lavender);
-      color: var(--text-primary);
-      background: rgba(155, 143, 212, 0.15);
-      box-shadow: 0 0 16px rgba(155, 143, 212, 0.3);
-    }
-
-    .step-circle.done {
-      border-color: var(--color-yes);
-      color: var(--bg-dark);
-      background: var(--color-yes);
-    }
-
-    .step-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 4px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .step-label.active { color: var(--text-primary); }
-
-    .step-connector {
-      width: 48px;
-      height: 2px;
-      background: var(--border-medium);
-      margin: 0 4px;
-      transition: background 0.4s ease;
-      flex-shrink: 0;
-    }
-
-    .step-connector.done { background: var(--color-yes); }
-
-    .step-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    /* ============================================================
-       Category / Question Cards
-       ============================================================ */
-    .category-screen {
-      padding: 40px 0 80px;
-    }
-
-    .category-header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-
-    .category-badge {
-      display: inline-block;
-      font-family: var(--font-en);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: var(--accent-blue);
-      background: rgba(125, 196, 228, 0.1);
-      border: 1px solid rgba(125, 196, 228, 0.2);
-      padding: 4px 16px;
-      border-radius: var(--radius-pill);
-      margin-bottom: 12px;
-    }
-
-    .category-header h2 {
-      font-size: clamp(22px, 5vw, 28px);
-      font-weight: 900;
-      color: var(--text-primary);
-      line-height: 1.3;
-      margin-bottom: 12px;
-    }
-
-    .category-desc {
-      font-size: 15px;
-      color: var(--text-body);
-      max-width: 560px;
-      margin: 0 auto;
-      line-height: 1.7;
-    }
-
-    .question-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      margin-bottom: 16px;
-      transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .question-card.answered-yes {
-      border-color: rgba(52, 211, 153, 0.3);
-    }
-
-    .question-card.answered-no {
-      border-color: rgba(248, 113, 113, 0.3);
-    }
-
-    .question-id {
-      font-family: var(--font-en);
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--accent-lavender);
-      letter-spacing: 0.1em;
-      margin-bottom: 8px;
-    }
-
-    .question-text {
-      font-size: 15px;
-      color: var(--text-primary);
-      font-weight: 500;
-      line-height: 1.7;
-      margin-bottom: 16px;
-    }
-
-    .question-text strong {
-      color: var(--text-primary);
-    }
-
-    .question-hint {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    .toggle-group {
-      display: flex;
-      gap: 12px;
-    }
-
-    .toggle-btn {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px;
-      border-radius: var(--radius-sm);
-      border: 2px solid var(--border-medium);
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 16px;
-      font-weight: 700;
-      font-family: var(--font-jp);
-      cursor: pointer;
-      transition: all 0.25s var(--ease-bounce);
-    }
-
-    .toggle-btn:hover {
-      border-color: var(--text-body);
-      color: var(--text-body);
-    }
-
-    .toggle-btn.selected-yes {
-      border-color: var(--color-yes);
-      background: rgba(52, 211, 153, 0.1);
-      color: var(--color-yes);
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.2);
-    }
-
-    .toggle-btn.selected-no {
-      border-color: var(--color-no);
-      background: rgba(248, 113, 113, 0.1);
-      color: var(--color-no);
-      box-shadow: 0 0 12px rgba(248, 113, 113, 0.2);
-    }
-
-    .category-note {
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 24px;
-      padding: 12px;
-      background: rgba(155, 143, 212, 0.05);
-      border-radius: var(--radius-sm);
-    }
-
-    .nav-buttons {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      margin-top: 40px;
-    }
-
-    .unanswered-warn {
-      text-align: center;
-      color: var(--color-no);
-      font-size: 14px;
-      font-weight: 500;
-      margin-top: 12px;
-      display: none;
-    }
-
-    .unanswered-warn.show { display: block; }
-
-    /* ============================================================
-       Results
-       ============================================================ */
-    .result-screen {
-      padding: 60px 0 40px;
-    }
-
-    .result-header {
-      text-align: center;
-      margin-bottom: 48px;
-    }
-
-    .result-header h2 {
-      font-size: clamp(24px, 5vw, 32px);
-      font-weight: 900;
-      color: var(--text-primary);
-      margin-bottom: 8px;
-    }
-
-    /* Radar Chart */
-    .radar-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 48px;
-    }
-
-    .radar-svg {
-      width: 300px;
-      height: 280px;
-    }
-
-    @media (min-width: 480px) {
-      .radar-svg { width: 360px; height: 320px; }
-    }
-
-    /* Score Summary */
-    .score-summary {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 24px;
-      margin-bottom: 40px;
-      flex-wrap: wrap;
-    }
-
-    .score-big {
-      text-align: center;
-    }
-
-    .score-number {
-      font-family: var(--font-en);
-      font-size: 64px;
-      font-weight: 800;
-      line-height: 1;
-      background: var(--gradient-main);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .score-label {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .severity-badge {
-      display: inline-block;
-      padding: 8px 24px;
-      border-radius: var(--radius-pill);
-      font-size: 18px;
-      font-weight: 900;
-    }
-
-    .severity-light {
-      background: rgba(52, 211, 153, 0.15);
-      color: var(--color-yes);
-      border: 1px solid rgba(52, 211, 153, 0.3);
-    }
-
-    .severity-moderate {
-      background: rgba(251, 191, 36, 0.15);
-      color: #FBBF24;
-      border: 1px solid rgba(251, 191, 36, 0.3);
-    }
-
-    .severity-severe {
-      background: rgba(248, 113, 113, 0.15);
-      color: var(--color-no);
-      border: 1px solid rgba(248, 113, 113, 0.3);
-    }
-
-    .severity-critical {
-      background: rgba(239, 68, 68, 0.2);
-      color: #EF4444;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-
-    /* Bottleneck */
-    .bottleneck-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-medium);
-      border-radius: var(--radius-lg);
-      padding: 32px;
-      margin-bottom: 32px;
-      text-align: center;
-    }
-
-    .bottleneck-card h3 {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--accent-lavender);
-      margin-bottom: 12px;
-    }
-
-    .bottleneck-card p {
-      font-size: 15px;
-      color: var(--text-body);
-      line-height: 1.8;
-    }
-
-    .bottleneck-card .action {
-      margin-top: 16px;
-      font-size: 15px;
-      color: var(--text-primary);
-      font-weight: 700;
-    }
-
-    /* Category Breakdown */
-    .breakdown-grid {
-      display: grid;
-      gap: 16px;
-      margin-bottom: 48px;
-    }
-
-    @media (min-width: 600px) {
-      .breakdown-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .breakdown-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      text-align: center;
-    }
-
-    .breakdown-card h4 {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .breakdown-score {
-      font-family: var(--font-en);
-      font-size: 32px;
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1;
-    }
-
-    .breakdown-bar {
-      width: 100%;
-      height: 6px;
-      background: rgba(255,255,255,0.06);
-      border-radius: 3px;
-      margin-top: 12px;
-      overflow: hidden;
-    }
-
-    .breakdown-fill {
-      height: 100%;
-      border-radius: 3px;
-      transition: width 1s var(--ease-entrance);
-    }
-
-    .breakdown-items {
-      margin-top: 12px;
-      text-align: left;
-    }
-
-    .breakdown-item {
-      font-size: 12px;
-      padding: 4px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-    }
-
-    .breakdown-item:last-child { border-bottom: none; }
-
-    .item-icon {
-      flex-shrink: 0;
-      font-size: 12px;
-      margin-top: 2px;
-    }
-
-    .item-icon.yes { color: var(--color-yes); }
-    .item-icon.no { color: var(--color-no); }
-
-    .item-text {
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    /* Honest Section */
-    .honest-section {
-      background: rgba(155, 143, 212, 0.05);
-      border-left: 3px solid var(--accent-lavender);
-      border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      padding: 32px;
-      margin-bottom: 48px;
-    }
-
-    .honest-section h3 {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--text-primary);
-      margin-bottom: 16px;
-    }
-
-    .honest-section p {
-      font-size: 15px;
-      color: var(--text-body);
-      line-height: 1.8;
-      margin-bottom: 12px;
-    }
-
-    .honest-section p:last-child { margin-bottom: 0; }
-
-    .honest-section strong {
-      color: var(--text-primary);
-    }
-
-    /* ============================================================
-       CTA Section
-       ============================================================ */
-    .cta-section {
-      background: var(--gradient-cta);
-      padding: 80px 0;
-      text-align: center;
-      position: relative;
-    }
-
-    .cta-section::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 50%; transform: translateX(-50%);
-      width: 200px; height: 1px;
-      background: var(--gradient-main);
-    }
-
-    .cta-section h3 {
-      font-size: clamp(20px, 4.5vw, 28px);
-      font-weight: 900;
-      color: var(--text-primary);
-      line-height: 1.4;
-      margin-bottom: 20px;
-    }
-
-    .cta-section .cta-desc {
-      font-size: 15px;
-      color: var(--text-body);
-      max-width: 520px;
-      margin: 0 auto 16px;
-      line-height: 1.8;
-    }
-
-    .cta-list {
-      list-style: none;
-      max-width: 480px;
-      margin: 0 auto 32px;
-      text-align: left;
-    }
-
-    .cta-list li {
-      font-size: 15px;
-      color: var(--text-body);
-      padding: 8px 0;
-      padding-left: 24px;
-      position: relative;
-      line-height: 1.6;
-    }
-
-    .cta-list li::before {
-      content: '→';
-      position: absolute;
-      left: 0;
-      color: var(--accent-mint);
-      font-weight: 700;
-    }
-
-    .cta-reassure {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 16px;
-    }
-
-    /* ============================================================
-       Thank You
-       ============================================================ */
-    .thankyou-screen {
-      min-height: 60vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 60px 24px;
-    }
-
-    .thankyou-screen h2 {
-      font-size: 28px;
-      font-weight: 900;
-      color: var(--text-primary);
-      margin-bottom: 16px;
-    }
-
-    .thankyou-screen p {
-      color: var(--text-body);
-      font-size: 15px;
-    }
-
-    /* ============================================================
-       Utility / Mobile
-       ============================================================ */
-    @media (max-width: 480px) {
-      .container { padding: 0 16px; }
-      .question-card { padding: 20px 16px; }
-      .bottleneck-card { padding: 24px 16px; }
-      .honest-section { padding: 24px 16px; }
-      .step-connector { width: 28px; }
-      .score-number { font-size: 48px; }
-      .nav-buttons { flex-direction: column; align-items: center; }
-      .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
-    }
-
-    /* Focus styles */
-    .toggle-btn:focus-visible, .btn-primary:focus-visible, .btn-secondary:focus-visible {
-      outline: 2px solid var(--accent-lavender);
-      outline-offset: 2px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>売上ボトルネック・スキャン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ========== RESET & BASE ========== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  font-family:'Noto Sans JP','Inter',sans-serif;
+  background:#07111A;
+  color:#EFF7FF;
+  min-height:100dvh;
+  overflow-x:hidden;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ========== TOKENS ========== */
+:root{
+  --bg:#07111A;
+  --panel:#0E1A25;
+  --cyan:#57E6FF;
+  --green:#86FFD3;
+  --warn:#FFB457;
+  --danger:#FF6B6B;
+  --text:#EFF7FF;
+  --sub:#98ADC2;
+  --border:rgba(87,230,255,.15);
+  --glow:rgba(87,230,255,.25);
+  --radius:20px;
+  --radius-sm:12px;
+  --font-en:'Inter','Noto Sans JP',sans-serif;
+  --font-jp:'Noto Sans JP','Inter',sans-serif;
+}
+
+/* ========== UTILITY ========== */
+.screen{display:none;width:100%;max-width:520px;margin:0 auto;padding:24px 16px;min-height:100dvh}
+.screen.active{display:flex;flex-direction:column}
+.mono{font-family:var(--font-en);font-variant-numeric:tabular-nums}
+.label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);font-weight:600}
+
+/* ========== HERO ========== */
+#hero{justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;overflow:hidden;z-index:0}
+.grid-line{position:absolute;background:var(--border);opacity:.3}
+.grid-line.h{width:100%;height:1px}
+.grid-line.v{width:1px;height:100%}
+.scan-lane{position:absolute;height:2px;width:120%;left:-10%;opacity:0}
+.scan-lane .beam{height:100%;width:80px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:scanBeam 4s ease-in-out infinite}
+.scan-lane:nth-child(2) .beam{animation-delay:1.3s;background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.scan-lane:nth-child(3) .beam{animation-delay:2.6s}
+@keyframes scanBeam{0%{transform:translateX(-100%);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateX(calc(100vw + 100%));opacity:0}}
+
+.hero-content{position:relative;z-index:1}
+.hero-badge{display:inline-block;padding:6px 16px;border:1px solid var(--border);border-radius:100px;font-size:.7rem;color:var(--cyan);letter-spacing:.1em;margin-bottom:24px;backdrop-filter:blur(8px);background:rgba(14,26,37,.6)}
+.hero-title{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:900;line-height:1.3;margin-bottom:20px;background:linear-gradient(135deg,var(--text),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-lead{font-size:.92rem;color:var(--sub);line-height:1.85;margin-bottom:32px;text-align:left;max-width:440px;margin-left:auto;margin-right:auto}
+.hero-meta{display:flex;gap:20px;justify-content:center;margin-bottom:36px;font-size:.75rem;color:var(--sub)}
+.hero-meta span{display:flex;align-items:center;gap:4px}
+
+/* ========== BUTTONS ========== */
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:100%;max-width:360px;
+  padding:16px 32px;
+  background:linear-gradient(135deg,var(--cyan),#3dd6f0);
+  color:#07111A;font-weight:700;font-size:1rem;
+  border:none;border-radius:var(--radius-sm);cursor:pointer;
+  position:relative;overflow:hidden;
+  transition:transform .16s,box-shadow .3s;
+  min-height:52px;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 24px var(--glow)}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.15) 50%,transparent 60%);
+  animation:btnShimmer 3s ease-in-out infinite;
+}
+@keyframes btnShimmer{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
+
+.btn-secondary{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:12px 24px;
+  background:transparent;border:1px solid var(--border);
+  color:var(--sub);font-size:.85rem;font-weight:500;
+  border-radius:var(--radius-sm);cursor:pointer;
+  transition:border-color .2s,color .2s;
+  min-height:48px;
+}
+.btn-secondary:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* ========== QUESTION SCREEN ========== */
+#question{justify-content:flex-start;padding-top:20px}
+.q-header{margin-bottom:16px}
+.q-category{font-size:.75rem;color:var(--cyan);font-weight:600;letter-spacing:.08em;margin-bottom:4px}
+.q-progress-label{font-size:.7rem;color:var(--sub);margin-bottom:8px}
+.q-progress-bar{width:100%;height:4px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.q-progress-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:4px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* Mini indicators */
+.q-mini-scores{display:flex;gap:12px;margin-bottom:24px}
+.q-mini{flex:1;padding:8px;background:rgba(14,26,37,.7);border:1px solid var(--border);border-radius:var(--radius-sm);text-align:center}
+.q-mini .mini-label{font-size:.6rem;color:var(--sub);display:block;margin-bottom:2px;white-space:nowrap}
+.q-mini .mini-val{font-size:.95rem;font-weight:700;font-family:var(--font-en);color:var(--text)}
+.q-mini.active{border-color:var(--cyan)}
+
+/* Question card */
+.q-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:28px 20px 24px;
+  backdrop-filter:blur(12px);
+  animation:cardIn .28s ease-out;
+  margin-bottom:24px;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.q-number{font-size:.7rem;color:var(--sub);font-family:var(--font-en);margin-bottom:12px}
+.q-text{font-size:1rem;font-weight:500;line-height:1.75;margin-bottom:28px;color:var(--text)}
+.q-hint{font-size:.78rem;color:var(--sub);margin-bottom:24px;padding-left:12px;border-left:2px solid var(--border)}
+
+/* Answer buttons */
+.q-answers{display:flex;gap:12px}
+.q-ans{
+  flex:1;
+  padding:16px 12px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:rgba(14,26,37,.5);
+  color:var(--text);font-size:.95rem;font-weight:600;
+  cursor:pointer;
+  transition:all .16s;
+  text-align:center;
+  min-height:52px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.q-ans:active{transform:scale(.95)}
+.q-ans.yes:hover,.q-ans.yes.selected{border-color:var(--green);background:rgba(134,255,211,.08);color:var(--green)}
+.q-ans.no:hover,.q-ans.no.selected{border-color:var(--danger);background:rgba(255,107,107,.08);color:var(--danger)}
+.q-ans.glow{animation:ansGlow .24s ease-out}
+@keyframes ansGlow{0%{box-shadow:0 0 0 0 var(--glow)}100%{box-shadow:0 0 16px 0 transparent}}
+
+.q-note{font-size:.72rem;color:var(--sub);text-align:center;margin-top:8px}
+.q-nav{display:flex;justify-content:flex-start;margin-top:auto;padding-bottom:20px}
+.q-back{
+  background:none;border:none;color:var(--sub);font-size:.8rem;
+  cursor:pointer;display:flex;align-items:center;gap:4px;padding:8px 0;
+  transition:color .2s;
+}
+.q-back:hover{color:var(--cyan)}
+.q-back svg{width:16px;height:16px}
+
+/* ========== INTERSTITIAL ========== */
+#interstitial{justify-content:center;align-items:center;text-align:center}
+.inter-icon{width:56px;height:56px;border-radius:50%;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:var(--cyan);font-size:1.3rem;animation:interPulse 1.5s ease-in-out infinite}
+@keyframes interPulse{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 20px 4px var(--glow)}}
+.inter-text{font-size:1rem;line-height:1.8;color:var(--sub);max-width:400px;margin:0 auto 28px}
+.inter-text strong{color:var(--text);font-weight:700}
+
+/* ========== ANALYSIS OVERLAY ========== */
+#analysis{justify-content:center;align-items:center;text-align:center;position:fixed;inset:0;background:var(--bg);z-index:100;max-width:none;padding:24px}
+.analysis-ring{width:100px;height:100px;border-radius:50%;border:2px solid var(--border);position:relative;margin:0 auto 24px;display:flex;align-items:center;justify-content:center}
+.analysis-ring::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--cyan);animation:ringSpin 1.2s linear infinite}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+.analysis-pct{font-size:1.6rem;font-weight:700;font-family:var(--font-en);color:var(--cyan)}
+.analysis-title{font-size:.85rem;color:var(--sub);margin-bottom:24px;letter-spacing:.06em}
+.analysis-logs{text-align:left;max-width:360px;margin:0 auto}
+.analysis-log{font-size:.78rem;color:var(--sub);padding:6px 0;opacity:0;transform:translateY(8px);transition:all .3s}
+.analysis-log.visible{opacity:1;transform:translateY(0)}
+.analysis-log::before{content:'>';color:var(--cyan);margin-right:8px;font-family:var(--font-en)}
+.analysis-log.done{color:var(--green)}
+.analysis-log.done::before{content:'✓'}
+
+/* ========== RESULT SCREEN ========== */
+#result{padding-top:20px;padding-bottom:40px;gap:0}
+.result-header{text-align:center;margin-bottom:8px}
+.result-overline{font-size:.7rem;color:var(--cyan);letter-spacing:.12em;margin-bottom:6px}
+.result-main-title{font-size:clamp(1.3rem,4.5vw,1.7rem);font-weight:900;line-height:1.35;margin-bottom:6px}
+.result-subtitle{font-size:.82rem;color:var(--sub);margin-bottom:20px}
+
+/* Severity badge */
+.severity-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:100px;font-size:.72rem;font-weight:600;
+  margin-bottom:24px;
+}
+.severity-badge.minor{border:1px solid var(--green);color:var(--green);background:rgba(134,255,211,.06)}
+.severity-badge.moderate{border:1px solid var(--warn);color:var(--warn);background:rgba(255,180,87,.06)}
+.severity-badge.high{border:1px solid #FF8C57;color:#FF8C57;background:rgba(255,140,87,.06)}
+.severity-badge.critical{border:1px solid var(--danger);color:var(--danger);background:rgba(255,107,107,.06)}
+
+/* Score big */
+.score-hero{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-bottom:4px}
+.score-hero .num{font-size:3.2rem;font-weight:900;font-family:var(--font-en);color:var(--cyan)}
+.score-hero .unit{font-size:1rem;color:var(--sub);font-weight:500}
+.score-hero-label{font-size:.72rem;color:var(--sub);text-align:center;margin-bottom:28px}
+
+/* Bar chart */
+.chart-section{margin-bottom:28px}
+.chart-title{font-size:.75rem;color:var(--sub);font-weight:600;letter-spacing:.06em;margin-bottom:16px}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar-label{width:80px;font-size:.75rem;color:var(--sub);text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:24px;background:rgba(255,255,255,.04);border-radius:6px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:6px;transition:width .7s cubic-bezier(.4,0,.2,1);position:relative;min-width:2px}
+.bar-fill.a{background:linear-gradient(90deg,var(--cyan),#3dd6f0)}
+.bar-fill.b{background:linear-gradient(90deg,var(--green),#5de8b8)}
+.bar-fill.c{background:linear-gradient(90deg,var(--warn),#ffc978)}
+.bar-val{width:40px;font-size:.85rem;font-weight:700;font-family:var(--font-en);color:var(--text);text-align:left;flex-shrink:0}
+
+/* Result panels */
+.result-panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:16px;
+  backdrop-filter:blur(12px);
+}
+.result-panel h3{font-size:.9rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.result-panel h3 .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.result-panel p{font-size:.88rem;color:var(--sub);line-height:1.8}
+
+/* Action items */
+.action-list{list-style:none;counter-reset:act}
+.action-list li{
+  counter-increment:act;
+  padding:12px 12px 12px 40px;
+  position:relative;
+  font-size:.88rem;line-height:1.7;
+  color:var(--text);
+  border-bottom:1px solid rgba(255,255,255,.04);
+  opacity:0;transform:translateX(-12px);
+  animation:actionIn .3s ease-out forwards;
+}
+.action-list li::before{
+  content:counter(act);
+  position:absolute;left:12px;top:13px;
+  width:20px;height:20px;border-radius:50%;
+  background:rgba(87,230,255,.1);color:var(--cyan);
+  font-size:.7rem;font-weight:700;font-family:var(--font-en);
+  display:flex;align-items:center;justify-content:center;
+}
+.action-list li:last-child{border-bottom:none}
+@keyframes actionIn{to{opacity:1;transform:translateX(0)}}
+
+/* Don't do list */
+.dont-list{list-style:none}
+.dont-list li{
+  padding:8px 0 8px 24px;position:relative;
+  font-size:.84rem;color:var(--sub);line-height:1.7;
+}
+.dont-list li::before{content:'—';position:absolute;left:0;color:var(--danger)}
+
+/* CTA block */
+.cta-block{
+  background:linear-gradient(135deg,rgba(87,230,255,.06),rgba(134,255,211,.04));
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:28px 20px;
+  text-align:center;
+  margin-bottom:16px;
+}
+.cta-block h3{font-size:1rem;font-weight:700;margin-bottom:8px;color:var(--text)}
+.cta-block p{font-size:.82rem;color:var(--sub);margin-bottom:20px;line-height:1.7}
+.cta-block .btn-primary{margin:0 auto}
+.cta-note{font-size:.72rem;color:var(--sub);margin-top:12px;line-height:1.7}
+
+/* Restart */
+.restart-area{text-align:center;margin-top:16px;padding-bottom:40px}
+
+/* Next point label */
+.next-bottleneck{font-size:.82rem;color:var(--sub);margin-top:4px}
+.next-bottleneck strong{color:var(--warn)}
+
+/* Download bar */
+.download-bar{display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.btn-download{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 20px;background:rgba(14,26,37,.8);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--cyan);font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.btn-download:hover{border-color:var(--cyan);background:rgba(87,230,255,.06)}
+.btn-download svg{width:14px;height:14px}
+
+/* Alert box */
+.alert-box{
+  background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.2);
+  border-radius:var(--radius);padding:20px;margin-bottom:16px;
+}
+.alert-box.warn{background:rgba(255,180,87,.06);border-color:rgba(255,180,87,.2)}
+.alert-box.high{background:rgba(255,140,87,.06);border-color:rgba(255,140,87,.2)}
+.alert-box.critical{background:rgba(255,107,107,.08);border-color:rgba(255,107,107,.3)}
+.alert-title{font-size:.85rem;font-weight:700;color:var(--danger);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.alert-box.warn .alert-title{color:var(--warn)}
+.alert-box.high .alert-title{color:#FF8C57}
+.alert-text{font-size:.84rem;color:var(--sub);line-height:1.8}
+.alert-text strong{color:var(--text)}
+
+/* Detail report */
+.report-section{margin-bottom:20px}
+.report-section-title{
+  font-size:.8rem;font-weight:700;color:var(--cyan);
+  letter-spacing:.06em;margin-bottom:12px;
+  padding-bottom:8px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.report-score-badge{
+  font-size:.7rem;font-weight:700;font-family:var(--font-en);
+  padding:3px 10px;border-radius:100px;
+}
+.report-score-badge.ok{color:var(--green);border:1px solid rgba(134,255,211,.3);background:rgba(134,255,211,.06)}
+.report-score-badge.ng{color:var(--danger);border:1px solid rgba(255,107,107,.3);background:rgba(255,107,107,.06)}
+.report-score-badge.mid{color:var(--warn);border:1px solid rgba(255,180,87,.3);background:rgba(255,180,87,.06)}
+
+.report-item{
+  display:flex;gap:10px;padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,.03);
+  font-size:.82rem;line-height:1.6;
+}
+.report-item:last-child{border-bottom:none}
+.report-icon{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;margin-top:1px}
+.report-icon.pass{background:rgba(134,255,211,.1);color:var(--green)}
+.report-icon.fail{background:rgba(255,107,107,.1);color:var(--danger)}
+.report-item-text{color:var(--sub)}
+.report-item-text.fail{color:var(--text)}
+.report-item-impact{font-size:.72rem;color:var(--danger);margin-top:2px}
+
+/* Consequence section */
+.consequence-list{list-style:none;margin:0;padding:0}
+.consequence-list li{
+  padding:10px 0 10px 28px;position:relative;
+  font-size:.84rem;color:var(--sub);line-height:1.7;
+  border-bottom:1px solid rgba(255,255,255,.03);
+}
+.consequence-list li:last-child{border-bottom:none}
+.consequence-list li::before{
+  content:'';position:absolute;left:8px;top:16px;
+  width:6px;height:6px;border-radius:50%;background:var(--danger);
+}
+
+/* ========== PRINT / PDF ========== */
+@media print{
+  html,body{background:#fff!important;color:#222!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important;min-height:0!important}
+  .screen{display:none!important}
+  #result,#result.active{display:block!important;max-width:100%!important;padding:16px!important;min-height:0!important;height:auto!important;overflow:visible!important;flex-direction:unset!important}
+  #result > *{break-inside:avoid;page-break-inside:avoid}
+  .btn-primary,.btn-secondary,.btn-download,.download-bar,.restart-area,.cta-block{display:none!important}
+  :root{--panel:#f5f7fa;--border:rgba(0,0,0,.1);--text:#111;--sub:#555;--cyan:#0088aa;--green:#059669;--danger:#dc2626;--warn:#d97706;--bg:#fff}
+  .result-panel,.alert-box{break-inside:avoid;border:1px solid #ddd;background:#f9fafb!important;margin-bottom:12px}
+  .result-header{break-inside:avoid}
+  .chart-section{break-inside:avoid}
+  .report-section{break-inside:avoid}
+  .bar-fill.a{background:#0088aa!important}
+  .bar-fill.b{background:#059669!important}
+  .bar-fill.c{background:#d97706!important}
+  .bar-track{background:#e5e7eb!important}
+  .severity-badge{border:1px solid #888!important}
+  .score-hero .num{color:#0088aa!important;-webkit-text-fill-color:#0088aa!important;background:none!important}
+  .print-header{display:block!important}
+  .print-footer{display:block!important;margin-top:24px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#888;text-align:center}
+  .consequence-list li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .report-icon{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.print-header{display:none;text-align:center;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #0088aa}
+.print-header h1{font-size:18px;color:#111;margin-bottom:4px}
+.print-header p{font-size:12px;color:#666}
+.print-footer{display:none}
+
+/* ========== REDUCED MOTION ========== */
+@media(prefers-reduced-motion:reduce){
+  .scan-lane .beam,.analysis-ring::before{animation:none}
+  .btn-primary::after{animation:none}
+  .inter-icon{animation:none}
+  .q-card{animation:none}
+  .action-list li{animation:none;opacity:1;transform:none}
+  .bar-fill{transition:none}
+  .q-progress-fill{transition:none}
+}
+
+/* ========== MOBILE FINE-TUNE ========== */
+@media(max-width:390px){
+  .screen{padding:20px 12px}
+  .q-mini .mini-label{font-size:.55rem}
+  .bar-label{width:64px;font-size:.68rem}
+  .hero-title{font-size:1.5rem}
+}
+</style>
 </head>
 <body>
 
-  <!-- ============================================================
-       SCREEN 1: HERO
-       ============================================================ -->
-  <div id="screen-hero" class="screen active">
-    <section class="hero">
-      <div class="hero-content container">
-        <div class="hero-label">Self-Diagnosis</div>
-        <h1>売れる仕組み<br><span>チェックリスト</span></h1>
-        <p class="hero-sub">あなたのビジネスが「売れない」のは、<br>スキル不足でも努力不足でもない。</p>
-        <div class="hero-quote">
-          <strong>構造のどこかに穴がある</strong>。それだけ。<br>
-          商品設計・導線設計・コンテンツ設計の3カテゴリから<br>
-          「穴」の場所を特定してみてほしい。
-        </div>
-        <p class="hero-meta">所要時間 約2分 / 全20問</p>
-        <button class="btn-primary" onclick="startDiagnosis()">
-          診断を始める →
-        </button>
-      </div>
-    </section>
+<!-- ==================== HERO ==================== -->
+<div id="hero" class="screen active">
+  <div class="hero-bg">
+    <div class="grid-line h" style="top:20%"></div>
+    <div class="grid-line h" style="top:40%"></div>
+    <div class="grid-line h" style="top:60%"></div>
+    <div class="grid-line h" style="top:80%"></div>
+    <div class="grid-line v" style="left:25%"></div>
+    <div class="grid-line v" style="left:50%"></div>
+    <div class="grid-line v" style="left:75%"></div>
+    <div class="scan-lane" style="top:30%"><div class="beam"></div></div>
+    <div class="scan-lane" style="top:55%"><div class="beam"></div></div>
+    <div class="scan-lane" style="top:78%"><div class="beam"></div></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">BOTTLENECK SCANNER</div>
+    <h1 class="hero-title">売上ボトルネック・スキャン</h1>
+    <p class="hero-lead">スキルはある。動いてもいる。それでも売上が伸びないなら、足りないのは才能ではなく構造です。<br><br>商品設計・導線設計・コンテンツ設計の3領域20項目から、今の売上を止めている最大ボトルネックを特定します。</p>
+    <div class="hero-meta">
+      <span>所要時間 約2分</span>
+      <span>全20問</span>
+      <span>個人情報不要</span>
+    </div>
+    <button class="btn-primary" onclick="startDiagnosis()">今の詰まりを特定する</button>
+  </div>
+</div>
+
+<!-- ==================== QUESTION ==================== -->
+<div id="question" class="screen">
+  <div class="q-header">
+    <div class="q-category" id="qCat"></div>
+    <div class="q-progress-label"><span class="label">解析進行率</span> <span id="qPctText" class="mono" style="margin-left:6px;color:var(--cyan)"></span></div>
+    <div class="q-progress-bar"><div class="q-progress-fill" id="qBar" style="width:0%"></div></div>
+  </div>
+  <div class="q-mini-scores">
+    <div class="q-mini" id="miniA"><span class="mini-label">商品設計</span><span class="mini-val" id="miniAVal">—</span></div>
+    <div class="q-mini" id="miniB"><span class="mini-label">導線設計</span><span class="mini-val" id="miniBVal">—</span></div>
+    <div class="q-mini" id="miniC"><span class="mini-label">コンテンツ</span><span class="mini-val" id="miniCVal">—</span></div>
+  </div>
+  <div class="q-card" id="qCard">
+    <div class="q-number" id="qNum"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-hint" id="qHint" style="display:none"></div>
+    <div class="q-answers">
+      <button class="q-ans yes" onclick="answer(true)">○ できている</button>
+      <button class="q-ans no" onclick="answer(false)">× できていない</button>
+    </div>
+    <div class="q-note">曖昧なら × を選んでください。曖昧は未設計と同じです。</div>
+  </div>
+  <div class="q-nav">
+    <button class="q-back" id="qBackBtn" onclick="goBack()" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      戻る
+    </button>
+  </div>
+</div>
+
+<!-- ==================== INTERSTITIAL ==================== -->
+<div id="interstitial" class="screen">
+  <div class="inter-icon">✓</div>
+  <p class="inter-text" id="interText"></p>
+  <button class="btn-primary" style="max-width:280px" onclick="continueAfterInter()">次のスキャンへ</button>
+</div>
+
+<!-- ==================== ANALYSIS ==================== -->
+<div id="analysis" class="screen">
+  <div>
+    <div class="analysis-ring"><span class="analysis-pct" id="analysisPct">0</span></div>
+    <div class="analysis-title">解析進行率</div>
+    <div class="analysis-logs" id="analysisLogs">
+      <div class="analysis-log" data-step="0">回答の一貫性を確認しています</div>
+      <div class="analysis-log" data-step="1">カテゴリ別の詰まり指数を算出しています</div>
+      <div class="analysis-log" data-step="2">改善インパクトを優先順位付けしています</div>
+      <div class="analysis-log" data-step="3">最大ボトルネックを特定しています</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== RESULT ==================== -->
+<div id="result" class="screen">
+  <div class="print-header">
+    <h1>売上ボトルネック・スキャン — 診断レポート</h1>
+    <p id="printDate"></p>
   </div>
 
-  <!-- ============================================================
-       SCREEN 2: DIAGNOSIS
-       ============================================================ -->
-  <div id="screen-diagnosis" class="screen">
-    <!-- Progress Bar -->
-    <div class="progress-bar">
-      <div class="progress-inner">
-        <div class="step-wrap">
-          <div class="step-circle active" id="step-a">A</div>
-          <div class="step-label active" id="label-a">商品設計</div>
-        </div>
-        <div class="step-connector" id="conn-ab"></div>
-        <div class="step-wrap">
-          <div class="step-circle" id="step-b">B</div>
-          <div class="step-label" id="label-b">導線設計</div>
-        </div>
-        <div class="step-connector" id="conn-bc"></div>
-        <div class="step-wrap">
-          <div class="step-circle" id="step-c">C</div>
-          <div class="step-label" id="label-c">コンテンツ</div>
-        </div>
-      </div>
+  <div class="result-header">
+    <div class="result-overline">解析結果</div>
+    <div class="result-main-title" id="resultTitle"></div>
+    <div class="result-subtitle">売上は止まっているのではなく、ここで流れを失っています。</div>
+    <div id="severityBadge" class="severity-badge"></div>
+  </div>
+
+  <div class="score-hero">
+    <span class="num mono" id="scoreHeroNum">0</span>
+    <span class="unit">%</span>
+  </div>
+  <div class="score-hero-label">総合停滞度</div>
+
+  <!-- Download bar -->
+  <div class="download-bar">
+    <button class="btn-download" onclick="downloadPDF()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      PDFで保存
+    </button>
+  </div>
+
+  <!-- Bar chart -->
+  <div class="chart-section">
+    <div class="chart-title">詰まり指数</div>
+    <div class="bar-row">
+      <div class="bar-label">商品設計</div>
+      <div class="bar-track"><div class="bar-fill a" id="barA" style="width:0%"></div></div>
+      <div class="bar-val mono" id="barAVal">0%</div>
     </div>
-
-    <!-- Category A -->
-    <div id="cat-a" class="category-screen container">
-      <div class="category-header">
-        <div class="category-badge">CATEGORY A</div>
-        <h2>商品設計</h2>
-        <p class="category-desc">「何を・誰に・いくらで」が決まっているか。ここが曖昧だと、LP作ろうがSNS頑張ろうが全部空回りする。</p>
-      </div>
-
-      <div class="question-card" data-q="A1">
-        <div class="question-id">A1</div>
-        <div class="question-text"><strong>ターゲットを「1人の実在する人物」レベルで言語化できる</strong></div>
-        <div class="question-hint">「30代女性」じゃなくて、名前・職業・月収・今の悩みまで言える</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('A1', true, this)" aria-label="できている">○</button>
-          <button class="toggle-btn" onclick="answer('A1', false, this)" aria-label="できていない">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="A2">
-        <div class="question-id">A2</div>
-        <div class="question-text"><strong>その人が「今すぐ解決したい痛み」を3つ以上挙げられる</strong></div>
-        <div class="question-hint">自分が教えたいことじゃなくて、相手が金を払ってでも解決したいこと</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('A2', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('A2', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="A3">
-        <div class="question-id">A3</div>
-        <div class="question-text"><strong>商品の形が決まっている</strong></div>
-        <div class="question-hint">講座/コンサル/テンプレ/代行 — どれか1つに絞れている。「全部やりたい」は×</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('A3', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('A3', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="A4">
-        <div class="question-id">A4</div>
-        <div class="question-text"><strong>価格の根拠を説明できる</strong></div>
-        <div class="question-hint">「相場がこのくらいだから」じゃなくて、提供価値に対して妥当と言える理由がある</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('A4', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('A4', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="A5">
-        <div class="question-id">A5</div>
-        <div class="question-text"><strong>商品を一言で説明できる</strong></div>
-        <div class="question-hint">15秒以内。「えっと、色々やってまして…」になるなら×</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('A5', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('A5', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="A6">
-        <div class="question-id">A6</div>
-        <div class="question-text"><strong>競合との違いを、相手目線で言える</strong></div>
-        <div class="question-hint">「私のほうが丁寧です」じゃなくて、買い手が比較したときに選ぶ理由</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('A6', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('A6', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="category-note">※「たぶんできてる…かな」は × にしてください。曖昧なものは、できていないのと同じです。</div>
-      <div class="unanswered-warn" id="warn-a">未回答の項目があります</div>
-      <div class="nav-buttons">
-        <button class="btn-primary" onclick="nextCategory('a')">次のカテゴリへ →</button>
-      </div>
+    <div class="bar-row">
+      <div class="bar-label">導線設計</div>
+      <div class="bar-track"><div class="bar-fill b" id="barB" style="width:0%"></div></div>
+      <div class="bar-val mono" id="barBVal">0%</div>
     </div>
-
-    <!-- Category B -->
-    <div id="cat-b" class="category-screen container" style="display:none">
-      <div class="category-header">
-        <div class="category-badge">CATEGORY B</div>
-        <h2>導線設計</h2>
-        <p class="category-desc">商品がちゃんとあっても、見せ方の順番が間違ってたら売れない。集客→教育→販売の流れが「設計」されているか。</p>
-      </div>
-
-      <div class="question-card" data-q="B1">
-        <div class="question-id">B1</div>
-        <div class="question-text"><strong>集客からCTA（購入/申込）まで、導線を1枚の図で描ける</strong></div>
-        <div class="question-hint">SNS→LINE→セミナー→個別相談、みたいな。頭の中でぼんやりは×</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('B1', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('B1', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="B2">
-        <div class="question-id">B2</div>
-        <div class="question-text"><strong>各ステップで「なぜ次に進むか」の理由が設計されている</strong></div>
-        <div class="question-hint">SNS→なぜLINE登録する？→なぜセミナー参加する？→全部に理由がある</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('B2', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('B2', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="B3">
-        <div class="question-id">B3</div>
-        <div class="question-text"><strong>「教育」のステップがある</strong></div>
-        <div class="question-hint">いきなり売らず、価値を先に提供→信頼を積む→売る、の流れがある</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('B3', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('B3', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="B4">
-        <div class="question-id">B4</div>
-        <div class="question-text"><strong>離脱ポイントを把握している</strong></div>
-        <div class="question-hint">「だいたいここで離脱してるな」がデータか実感でわかっている</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('B4', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('B4', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="B5">
-        <div class="question-id">B5</div>
-        <div class="question-text"><strong>ナーチャリング（育成）の仕組みがある</strong></div>
-        <div class="question-hint">LINE/メールで定期的に価値提供してから売る。「登録→即セールス」は×</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('B5', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('B5', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="B6">
-        <div class="question-id">B6</div>
-        <div class="question-text"><strong>リピートの設計がある</strong></div>
-        <div class="question-hint">1回買って終わりじゃなく、次の商品やアップセルの導線が存在する</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('B6', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('B6', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="B7">
-        <div class="question-id">B7</div>
-        <div class="question-text"><strong>導線の「入口」が複数ある</strong></div>
-        <div class="question-hint">SNSだけ、紹介だけ、じゃなくて2つ以上の集客チャネルがある</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('B7', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('B7', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="category-note">※「たぶんできてる…かな」は × にしてください。</div>
-      <div class="unanswered-warn" id="warn-b">未回答の項目があります</div>
-      <div class="nav-buttons">
-        <button class="btn-secondary" onclick="prevCategory('b')">← 戻る</button>
-        <button class="btn-primary" onclick="nextCategory('b')">次のカテゴリへ →</button>
-      </div>
-    </div>
-
-    <!-- Category C -->
-    <div id="cat-c" class="category-screen container" style="display:none">
-      <div class="category-header">
-        <div class="category-badge">CATEGORY C</div>
-        <h2>コンテンツ設計</h2>
-        <p class="category-desc">導線の上を流れるコンテンツ自体の品質。テンプレに当てはめただけのコンテンツには「構造」が入っていない。</p>
-      </div>
-
-      <div class="question-card" data-q="C1">
-        <div class="question-id">C1</div>
-        <div class="question-text"><strong>LPのファーストビューで「誰の・何の痛みを解決するか」が3秒で伝わる</strong></div>
-        <div class="question-hint">長い挨拶やポエムから始まってたら×</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('C1', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('C1', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="C2">
-        <div class="question-id">C2</div>
-        <div class="question-text"><strong>LP（またはセールスページ）に9要素が入っている</strong></div>
-        <div class="question-hint">痛み→共感→権威→解決策→証拠→オファー→不安解消→緊急性→CTA</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('C2', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('C2', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="C3">
-        <div class="question-id">C3</div>
-        <div class="question-text"><strong>SNS投稿のフック（1行目）で、ターゲットのスクロールが止まる設計になっている</strong></div>
-        <div class="question-hint">「お知らせです」から始まるやつは×</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('C3', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('C3', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="C4">
-        <div class="question-id">C4</div>
-        <div class="question-text"><strong>メールやLINEの配信が「教育→価値提供→オファー」の順序になっている</strong></div>
-        <div class="question-hint">登録直後にセールスは×</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('C4', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('C4', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="C5">
-        <div class="question-id">C5</div>
-        <div class="question-text"><strong>コンテンツに「社会的証明」が含まれている</strong></div>
-        <div class="question-hint">実績、お客さんの声、数字 — 1つ以上ある</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('C5', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('C5', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="C6">
-        <div class="question-id">C6</div>
-        <div class="question-text"><strong>CTAが明確で1つに絞られている</strong></div>
-        <div class="question-hint">1ページに「LINE登録もして、メルマガもして、フォローもして」は×。1CTA</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('C6', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('C6', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="question-card" data-q="C7">
-        <div class="question-id">C7</div>
-        <div class="question-text"><strong>コンテンツを「量産できる仕組み」がある</strong></div>
-        <div class="question-hint">毎回ゼロから書いてるなら×。テンプレやAI活用で再現性がある</div>
-        <div class="toggle-group">
-          <button class="toggle-btn" onclick="answer('C7', true, this)">○</button>
-          <button class="toggle-btn" onclick="answer('C7', false, this)">×</button>
-        </div>
-      </div>
-
-      <div class="category-note">※「たぶんできてる…かな」は × にしてください。</div>
-      <div class="unanswered-warn" id="warn-c">未回答の項目があります</div>
-      <div class="nav-buttons">
-        <button class="btn-secondary" onclick="prevCategory('c')">← 戻る</button>
-        <button class="btn-primary" onclick="showResults()">結果を見る →</button>
-      </div>
+    <div class="bar-row">
+      <div class="bar-label">コンテンツ</div>
+      <div class="bar-track"><div class="bar-fill c" id="barC" style="width:0%"></div></div>
+      <div class="bar-val mono" id="barCVal">0%</div>
     </div>
   </div>
 
-  <!-- ============================================================
-       SCREEN 3: RESULTS
-       ============================================================ -->
-  <div id="screen-results" class="screen">
-    <div class="result-screen">
-      <div class="container">
-        <div class="result-header">
-          <h2>あなたの診断結果</h2>
-        </div>
+  <div id="nextBottleneck" class="next-bottleneck" style="text-align:center;margin-bottom:24px"></div>
 
-        <!-- Radar Chart -->
-        <div class="radar-wrap">
-          <svg class="radar-svg" viewBox="0 0 360 320" id="radar-chart"></svg>
-        </div>
-
-        <!-- Score Summary -->
-        <div class="score-summary">
-          <div class="score-big">
-            <div class="score-number" id="score-count">0</div>
-            <div class="score-label">× の合計 / 20</div>
-          </div>
-          <div id="severity-container"></div>
-        </div>
-
-        <!-- Bottleneck -->
-        <div class="bottleneck-card" id="bottleneck-card"></div>
-
-        <!-- Category Breakdown -->
-        <div class="breakdown-grid" id="breakdown-grid"></div>
-
-        <!-- Honest Section -->
-        <div class="honest-section">
-          <h3>正直な話</h3>
-          <p>×が多かった人へ。落ち込む必要はない。</p>
-          <p><strong>×が多い = あなたにスキルがないんじゃなくて、「売れる構造」が入ってないだけ</strong>。<br>構造は知識と経験で設計するもの。センスや才能の問題じゃない。</p>
-          <p>ただ、構造の設計はプロの仕事だ。<br>経理を税理士に任せるのと同じで、マーケの「構造設計」はそれが専門の人間がやったほうが圧倒的に速いし、確実です。</p>
-          <p>「どこから手をつけたらいいかわからない」なら、まずボトルネックを特定するところから始めましょう。</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- CTA Section -->
-    <section class="cta-section">
-      <div class="container">
-        <h3>30分で、ボトルネックを<br>一緒に特定する</h3>
-        <p class="cta-desc">あなたのビジネスの「どこが詰まっているか」を30分で一緒に特定する<strong style="color:var(--text-primary)">ボトルネック診断（無料）</strong>をやっています。</p>
-        <ul class="cta-list">
-          <li>商品が固まらない → あなたのスキルを「売れる商品」に変換する方法を一緒に考えます</li>
-          <li>作っても売れない → 商品→導線→コンテンツの「どこが弱いか」を特定します</li>
-          <li>制作が追いつかない → 「何を自動化すべきか」の優先順位を出します</li>
-        </ul>
-        <a href="https://utage-system.com/line/open/dkaLs35Czf9t?mtid=BIsaAUCCklom" target="_blank" rel="noopener" class="btn-primary" style="text-decoration:none">
-          LINE登録して無料診断を受ける →
-        </a>
-        <p class="cta-reassure">審査じゃないです。一緒にボトルネックを見つけるだけ。<br>合わなければ断ってくれて構いません。</p>
-      </div>
-    </section>
+  <!-- Alert: what's happening now -->
+  <div class="alert-box" id="alertBox">
+    <div class="alert-title" id="alertTitle"></div>
+    <div class="alert-text" id="alertText"></div>
   </div>
 
-  <!-- ============================================================
-       JavaScript
-       ============================================================ -->
-  <script>
-    // ---- State ----
-    const answers = {};
-    const categories = {
-      a: ['A1','A2','A3','A4','A5','A6'],
-      b: ['B1','B2','B3','B4','B5','B6','B7'],
-      c: ['C1','C2','C3','C4','C5','C6','C7']
-    };
+  <!-- Main bottleneck explanation -->
+  <div class="result-panel" id="panelExplain">
+    <h3><span class="dot" style="background:var(--cyan)"></span>いま起きていること</h3>
+    <p id="panelExplainText"></p>
+  </div>
 
-    // Short labels for breakdown
-    const questionLabels = {
-      A1: 'ターゲット言語化',
-      A2: '痛みの把握',
-      A3: '商品の形',
-      A4: '価格の根拠',
-      A5: '一言説明',
-      A6: '競合との違い',
-      B1: '導線の図示',
-      B2: 'ステップ理由',
-      B3: '教育ステップ',
-      B4: '離脱ポイント',
-      B5: 'ナーチャリング',
-      B6: 'リピート設計',
-      B7: '複数入口',
-      C1: 'FV 3秒テスト',
-      C2: 'LP 9要素',
-      C3: 'SNSフック',
-      C4: '配信順序',
-      C5: '社会的証明',
-      C6: '1CTA',
-      C7: 'コンテンツ量産'
-    };
+  <!-- Consequence: what happens if you don't fix -->
+  <div class="result-panel" id="panelConsequence">
+    <h3><span class="dot" style="background:var(--danger)"></span>この状態が続くと</h3>
+    <ul class="consequence-list" id="consequenceList"></ul>
+  </div>
 
-    // ---- Navigation ----
-    function showScreen(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      const el = document.getElementById(id);
-      el.classList.remove('active');
-      // force reflow for animation
-      void el.offsetHeight;
-      el.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  <!-- CTA top -->
+  <div class="cta-block">
+    <h3>30分で、原因を一緒に特定する</h3>
+    <p>このスキャン結果をベースに、あなたの構造の詰まりを<strong style="color:var(--text)">プロの目で精密に診断</strong>します。</p>
+    <a id="ctaLink" href="https://utage-system.com/line/open/dkaLs35Czf9t?mtid=BIsaAUCCklom" class="btn-primary cta-link" style="text-decoration:none" onclick="trackCTA()">LINEで無料診断を受ける</a>
+    <div class="cta-note">審査ではありません。一緒にボトルネックの根本原因を特定するだけです。<br>合わなければ断って大丈夫です。</div>
+  </div>
+
+  <!-- Detailed report by category -->
+  <div class="result-panel">
+    <h3><span class="dot" style="background:var(--cyan)"></span>詳細レポート</h3>
+    <div id="detailReport"></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="result-panel">
+    <h3><span class="dot" style="background:var(--green)"></span>最初に直すべき3つ</h3>
+    <ol class="action-list" id="actionList"></ol>
+  </div>
+
+  <!-- Don't do -->
+  <div class="result-panel">
+    <h3><span class="dot" style="background:var(--danger)"></span>いま増やさなくていいこと</h3>
+    <ul class="dont-list" id="dontList"></ul>
+  </div>
+
+  <!-- CTA bottom -->
+  <div class="cta-block">
+    <h3>構造の問題は、構造を知る人間が診ないと直せない</h3>
+    <p>自分で気づけないから詰まっている。<strong style="color:var(--text)">30分の無料診断</strong>で根本原因を特定します。</p>
+    <a id="ctaLink" href="https://utage-system.com/line/open/dkaLs35Czf9t?mtid=BIsaAUCCklom" class="btn-primary cta-link" style="text-decoration:none" onclick="trackCTA()">LINEで無料診断を受ける</a>
+    <div class="cta-note">審査ではありません。一緒にボトルネックの根本原因を特定するだけです。<br>合わなければ断って大丈夫です。</div>
+  </div>
+
+  <div class="restart-area">
+    <button class="btn-secondary" onclick="restart()">もう一度スキャンする</button>
+  </div>
+
+  <div class="print-footer">売上ボトルネック・スキャン — https://mkmk0909.github.io/diagnosis-tool/</div>
+</div>
+
+<script>
+/* ========== DATA ========== */
+const QUESTIONS = [
+  // Category A: 商品設計 (6)
+  {id:'A1',cat:'A',catName:'商品設計',text:'ターゲットを「1人の実在する人物」レベルで言語化できる',hint:'「30代女性」じゃなくて、名前・職業・月収・今の悩みまで言える'},
+  {id:'A2',cat:'A',catName:'商品設計',text:'その人が「今すぐ解決したい痛み」を3つ以上挙げられる',hint:'自分が教えたいことじゃなくて、相手が金を払ってでも解決したいこと'},
+  {id:'A3',cat:'A',catName:'商品設計',text:'商品の形が決まっている',hint:'講座/コンサル/テンプレ/代行 — どれか1つに絞れている。「全部やりたい」は×'},
+  {id:'A4',cat:'A',catName:'商品設計',text:'価格の根拠を説明できる',hint:'「相場がこのくらいだから」じゃなくて、提供価値に対して妥当と言える理由がある'},
+  {id:'A5',cat:'A',catName:'商品設計',text:'商品を一言で説明できる',hint:'15秒以内。「えっと、色々やってまして…」になるなら×'},
+  {id:'A6',cat:'A',catName:'商品設計',text:'競合との違いを、相手目線で言える',hint:'「私のほうが丁寧です」じゃなくて、買い手が比較したときに選ぶ理由'},
+  // Category B: 導線設計 (7)
+  {id:'B1',cat:'B',catName:'導線設計',text:'集客からCTA（購入/申込）まで、導線を1枚の図で描ける',hint:'SNS→LINE→セミナー→個別相談、みたいな。頭の中でぼんやりは×'},
+  {id:'B2',cat:'B',catName:'導線設計',text:'各ステップで「なぜ次に進むか」の理由が設計されている',hint:'SNS→なぜLINE登録する？→なぜセミナー参加する？→全部に理由がある'},
+  {id:'B3',cat:'B',catName:'導線設計',text:'「教育」のステップがある',hint:'いきなり売らず、価値を先に提供→信頼を積む→売る、の流れがある'},
+  {id:'B4',cat:'B',catName:'導線設計',text:'離脱ポイントを把握している',hint:'「だいたいここで離脱してるな」がデータか実感でわかっている'},
+  {id:'B5',cat:'B',catName:'導線設計',text:'ナーチャリング（育成）の仕組みがある',hint:'LINE/メールで定期的に価値提供してから売る。「登録→即セールス」は×'},
+  {id:'B6',cat:'B',catName:'導線設計',text:'リピートの設計がある',hint:'1回買って終わりじゃなく、次の商品やアップセルの導線が存在する'},
+  {id:'B7',cat:'B',catName:'導線設計',text:'導線の「入口」が複数ある',hint:'SNSだけ、紹介だけ、じゃなくて2つ以上の集客チャネルがある'},
+  // Category C: コンテンツ設計 (7)
+  {id:'C1',cat:'C',catName:'コンテンツ設計',text:'LPのファーストビューで「誰の・何の痛みを解決するか」が3秒で伝わる',hint:'長い挨拶やポエムから始まってたら×'},
+  {id:'C2',cat:'C',catName:'コンテンツ設計',text:'LP（またはセールスページ）に9要素が入っている',hint:'痛み→共感→権威→解決策→証拠→オファー→不安解消→緊急性→CTA'},
+  {id:'C3',cat:'C',catName:'コンテンツ設計',text:'SNS投稿のフック（1行目）で、ターゲットのスクロールが止まる設計になっている',hint:'「お知らせです」から始まるやつは×'},
+  {id:'C4',cat:'C',catName:'コンテンツ設計',text:'メールやLINEの配信が「教育→価値提供→オファー」の順序になっている',hint:'登録直後にセールスは×'},
+  {id:'C5',cat:'C',catName:'コンテンツ設計',text:'コンテンツに「社会的証明」が含まれている',hint:'実績、お客さんの声、数字 — 1つ以上ある'},
+  {id:'C6',cat:'C',catName:'コンテンツ設計',text:'CTAが明確で1つに絞られている',hint:'1ページに「LINE登録もして、メルマガもして、フォローもして」は×。1CTA'},
+  {id:'C7',cat:'C',catName:'コンテンツ設計',text:'コンテンツを「量産できる仕組み」がある',hint:'毎回ゼロから書いてるなら×。テンプレやAI活用で再現性がある'},
+];
+
+const CAT_DESCRIPTIONS = {
+  A:'「何を・誰に・いくらで」が決まっているか。ここが曖昧だと、LP作ろうがSNS頑張ろうが全部空回りする。',
+  B:'商品がちゃんとあっても、見せ方の順番が間違ってたら売れない。集客→教育→販売の流れが「設計」されているか。',
+  C:'導線の上を流れるコンテンツ自体の品質。テンプレに当てはめただけのコンテンツには「構造」が入っていない。',
+};
+
+const PRIORITY = {
+  A:['A1','A2','A5','A3','A6','A4'],
+  B:['B1','B2','B3','B5','B4','B6','B7'],
+  C:['C1','C2','C6','C4','C5','C3','C7'],
+};
+
+const ACTION_TEXT = {
+  A1:'ターゲットを1人の実在人物レベルまで言語化する',
+  A2:'今すぐ解決したい痛みを3つに絞る',
+  A3:'商品の形を1つに決める',
+  A4:'価格の根拠を提供価値ベースで定義する',
+  A5:'商品を15秒で説明できる形にする',
+  A6:'買い手目線での競合との違いを定義する',
+  B1:'集客からCTAまでを1枚の導線図にする',
+  B2:'各ステップの「次に進む理由」を1行で定義する',
+  B3:'教育とナーチャリングを1ステップ追加する',
+  B4:'離脱ポイントをデータか実感で特定する',
+  B5:'ナーチャリングの仕組みを1つ追加する',
+  B6:'リピートの導線を設計する',
+  B7:'集客チャネルを1つ追加する',
+  C1:'ファーストビューを3秒で伝わる構成に書き換える',
+  C2:'9要素を満たすセールスページに整える',
+  C3:'フックを「スクロールが止まる」設計にする',
+  C4:'配信順序を教育→価値提供→オファーに整える',
+  C5:'社会的証明を1つ以上追加する',
+  C6:'CTAを1つに絞り、証拠を追加する',
+  C7:'コンテンツの量産テンプレを1つ作る',
+};
+
+const RESULT_TEMPLATES = {
+  A:{
+    title:'商品設計がボトルネックです',
+    text:'売れていないというより、まだ「売れる形」に圧縮されていません。誰に、何を、いくらで、なぜあなたから買うのか。この輪郭が弱いまま導線やコンテンツを強化しても、成果は伸びにくい状態です。',
+    dont:['LPだけ先に作り直す','SNSの投稿量だけ増やす','根拠なく値下げする'],
+    consequences:[
+      'どれだけ集客しても「何を売ってるかわからない」で離脱される',
+      '価格競争に巻き込まれ、値下げ以外の選択肢がなくなる',
+      'SNSもLINEもLPも、すべてが「的外れな努力」になる',
+      '同業者と比較されたとき、選ばれる理由がない状態が続く',
+    ],
+  },
+  B:{
+    title:'導線設計がボトルネックです',
+    text:'商品の質より先に、売れる順番が崩れています。集客から教育、販売までの接続が弱く、見込み客が途中で流出しています。見せ方の順番と、次に進む理由の設計が必要です。',
+    dont:['新しいSNSを増やす','入口だけを大量に増やす','登録直後にすぐ売る'],
+    consequences:[
+      '集客にかけた時間とコストが、途中の離脱で全部消える',
+      '「見てくれる人はいるのに売れない」が永遠に続く',
+      '教育なしで売るため、成約率が低く疲弊するループに入る',
+      'リピートがないので、常に新規を追い続けるしかない',
+    ],
+  },
+  C:{
+    title:'コンテンツ設計がボトルネックです',
+    text:'商品と導線は大きく外れていません。ただ、実際に見せている言葉と構成が転換を落としています。痛みの言語化、証拠、CTAの明確さが弱く、「いいかも」で止まっている状態です。',
+    dont:['新商品を増やす','配信ツールだけ変える','焦って大量投稿だけする'],
+    consequences:[
+      'LPを見た人の9割が「ふーん」で閉じている可能性が高い',
+      'フックが弱く、SNSの投稿がタイムラインに埋もれ続ける',
+      '証拠や社会的証明がないため、信頼されず購入に至らない',
+      'コンテンツを量産できず、発信が止まるたびに集客も止まる',
+    ],
+  },
+};
+
+const IMPACT_TEXT = {
+  A1:'ターゲットが曖昧だと、すべてのメッセージがぼやける',
+  A2:'痛みを把握していないと、刺さるコピーが書けない',
+  A3:'商品の形が定まらないと、価格もLPも決められない',
+  A4:'価格の根拠がないと、値下げ圧力に負ける',
+  A5:'一言で説明できないと、紹介も口コミも発生しない',
+  A6:'競合優位がないと、比較検討で必ず負ける',
+  B1:'導線が描けないと、改善すべきポイントが特定できない',
+  B2:'進む理由がないと、各ステップで見込み客が消える',
+  B3:'教育がないと、信頼ゼロの状態で売ることになる',
+  B4:'離脱ポイントが不明だと、穴の空いたバケツに水を注ぎ続ける',
+  B5:'ナーチャリングがないと、見込み客が冷めて二度と戻らない',
+  B6:'リピート設計がないと、毎月ゼロから売上を作ることになる',
+  B7:'入口が1つだと、そのチャネルが死んだら売上もゼロになる',
+  C1:'FVが弱いと、LPに来た人の7割が3秒以内に離脱する',
+  C2:'9要素が欠けたLPは、読んでも「で、何？」で終わる',
+  C3:'フックが弱いと、どれだけ投稿しても誰の目にも止まらない',
+  C4:'配信順序が間違っていると、信頼される前にブロックされる',
+  C5:'証拠がないと、「本当に大丈夫？」が消えず購入に至らない',
+  C6:'CTAが分散すると、どれも押されない',
+  C7:'量産の仕組みがないと、発信が止まるたびに存在が消える',
+};
+
+const CAT_NAMES = {A:'商品設計',B:'導線設計',C:'コンテンツ設計'};
+const CAT_COUNTS = {A:6,B:7,C:7};
+
+const INTER_TEXTS = {
+  AB:'<strong>商品設計</strong>のスキャンが完了しました。<br>次は、売れる順番の詰まりを見ます。',
+  BC:'<strong>導線設計</strong>のスキャンが完了しました。<br>次は、言葉と見せ方の詰まりを見ます。',
+};
+
+/* ========== STATE ========== */
+let currentIndex = 0;
+let answers = {}; // {A1: true/false, ...}
+let transitioning = false;
+
+function loadState() {
+  try {
+    const saved = sessionStorage.getItem('bn_answers');
+    if (saved) answers = JSON.parse(saved);
+    const idx = sessionStorage.getItem('bn_index');
+    if (idx !== null) currentIndex = parseInt(idx, 10);
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    sessionStorage.setItem('bn_answers', JSON.stringify(answers));
+    sessionStorage.setItem('bn_index', String(currentIndex));
+  } catch(e) {}
+}
+
+/* ========== SCREEN MANAGEMENT ========== */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ========== HERO ========== */
+function startDiagnosis() {
+  currentIndex = 0;
+  answers = {};
+  saveState();
+  trackEvent('start_click', {});
+  showQuestion();
+}
+
+/* ========== QUESTION ========== */
+function showQuestion() {
+  if (currentIndex >= QUESTIONS.length) {
+    runAnalysis();
+    return;
+  }
+  const q = QUESTIONS[currentIndex];
+
+  // Check interstitial
+  if (currentIndex === 6 && !sessionStorage.getItem('bn_inter_ab')) {
+    sessionStorage.setItem('bn_inter_ab', '1');
+    showInterstitial('AB');
+    return;
+  }
+  if (currentIndex === 13 && !sessionStorage.getItem('bn_inter_bc')) {
+    sessionStorage.setItem('bn_inter_bc', '1');
+    showInterstitial('BC');
+    return;
+  }
+
+  showScreen('question');
+
+  // Category & progress
+  document.getElementById('qCat').textContent = q.catName + ' — ' + CAT_DESCRIPTIONS[q.cat];
+  const pct = Math.round((currentIndex / QUESTIONS.length) * 100);
+  document.getElementById('qPctText').textContent = pct + '%';
+  document.getElementById('qBar').style.width = pct + '%';
+
+  // Mini scores
+  updateMiniScores(q.cat);
+
+  // Question card - re-render for animation
+  const card = document.getElementById('qCard');
+  card.style.animation = 'none';
+  card.offsetHeight; // force reflow
+  card.style.animation = '';
+
+  document.getElementById('qNum').textContent = q.id;
+  document.getElementById('qText').textContent = q.text;
+  const hintEl = document.getElementById('qHint');
+  if (q.hint) { hintEl.textContent = q.hint; hintEl.style.display = ''; }
+  else { hintEl.style.display = 'none'; }
+
+  // Reset button states
+  document.querySelectorAll('.q-ans').forEach(b => b.classList.remove('selected', 'glow'));
+  // If already answered, show selection
+  if (answers[q.id] !== undefined) {
+    const sel = answers[q.id] ? '.q-ans.yes' : '.q-ans.no';
+    document.querySelector(sel).classList.add('selected');
+  }
+
+  // Back button
+  document.getElementById('qBackBtn').style.display = currentIndex > 0 ? '' : 'none';
+
+  saveState();
+}
+
+function updateMiniScores(activeCat) {
+  ['A','B','C'].forEach(cat => {
+    const el = document.getElementById('mini' + cat);
+    const valEl = document.getElementById('mini' + cat + 'Val');
+    el.classList.toggle('active', cat === activeCat);
+
+    // Compute current negatives for this cat
+    const catQs = QUESTIONS.filter(q => q.cat === cat);
+    const answered = catQs.filter(q => answers[q.id] !== undefined);
+    if (answered.length === 0) {
+      valEl.textContent = '—';
+    } else {
+      const negCount = answered.filter(q => answers[q.id] === false).length;
+      const score = Math.round((negCount / CAT_COUNTS[cat]) * 100);
+      valEl.textContent = score + '%';
     }
+  });
+}
 
-    function startDiagnosis() {
-      showScreen('screen-diagnosis');
-    }
+function answer(val) {
+  if (transitioning) return;
+  transitioning = true;
 
-    function showCat(cat) {
-      ['a','b','c'].forEach(c => {
-        document.getElementById('cat-' + c).style.display = c === cat ? 'block' : 'none';
-      });
-      updateProgress(cat);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  const q = QUESTIONS[currentIndex];
+  answers[q.id] = val;
+  saveState();
+  trackEvent('question_answer', {question_id: q.id, category: q.cat, answer: val});
 
-    function updateProgress(current) {
-      const order = ['a','b','c'];
-      const idx = order.indexOf(current);
+  // Visual feedback
+  const btn = val ? document.querySelector('.q-ans.yes') : document.querySelector('.q-ans.no');
+  btn.classList.add('selected', 'glow');
 
-      order.forEach((c, i) => {
-        const circle = document.getElementById('step-' + c);
-        const label = document.getElementById('label-' + c);
-        circle.classList.remove('active', 'done');
-        label.classList.remove('active');
+  setTimeout(() => {
+    currentIndex++;
+    saveState();
+    transitioning = false;
+    showQuestion();
+  }, 400);
+}
 
-        if (i < idx) {
-          circle.classList.add('done');
-          circle.textContent = '✓';
-        } else if (i === idx) {
-          circle.classList.add('active');
-          label.classList.add('active');
-          circle.textContent = c.toUpperCase();
-        } else {
-          circle.textContent = c.toUpperCase();
-        }
-      });
+function goBack() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    // Clear interstitial flags if going back into previous category
+    if (currentIndex < 13) sessionStorage.removeItem('bn_inter_bc');
+    if (currentIndex < 6) sessionStorage.removeItem('bn_inter_ab');
+    saveState();
+    showQuestion();
+  }
+}
 
-      // connectors
-      document.getElementById('conn-ab').classList.toggle('done', idx > 0);
-      document.getElementById('conn-bc').classList.toggle('done', idx > 1);
-    }
+/* ========== INTERSTITIAL ========== */
+function showInterstitial(key) {
+  showScreen('interstitial');
+  document.getElementById('interText').innerHTML = INTER_TEXTS[key];
+}
 
-    function nextCategory(current) {
-      const qs = categories[current];
-      const unanswered = qs.filter(q => answers[q] === undefined);
-      const warn = document.getElementById('warn-' + current);
+function continueAfterInter() {
+  showQuestion();
+}
 
-      if (unanswered.length > 0) {
-        warn.classList.add('show');
-        // scroll to first unanswered
-        const card = document.querySelector('[data-q="' + unanswered[0] + '"]');
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-      warn.classList.remove('show');
+/* ========== ANALYSIS ========== */
+function runAnalysis() {
+  // Check all answered
+  const unanswered = QUESTIONS.filter(q => answers[q.id] === undefined);
+  if (unanswered.length > 0) {
+    currentIndex = QUESTIONS.findIndex(q => q.id === unanswered[0].id);
+    saveState();
+    showQuestion();
+    return;
+  }
 
-      if (current === 'a') showCat('b');
-      else if (current === 'b') showCat('c');
-    }
+  showScreen('analysis');
 
-    function prevCategory(current) {
-      if (current === 'b') showCat('a');
-      else if (current === 'c') showCat('b');
-    }
+  const logs = document.querySelectorAll('.analysis-log');
+  logs.forEach(l => { l.classList.remove('visible','done'); });
+  const pctEl = document.getElementById('analysisPct');
 
-    // ---- Answer Toggle ----
-    function answer(qId, value, btn) {
-      answers[qId] = value;
+  const steps = [
+    {delay:0, pct:15},
+    {delay:600, pct:40},
+    {delay:1200, pct:72},
+    {delay:1900, pct:100},
+  ];
 
-      const card = btn.closest('.question-card');
-      const btns = card.querySelectorAll('.toggle-btn');
-      btns.forEach(b => b.classList.remove('selected-yes', 'selected-no'));
-      btn.classList.add(value ? 'selected-yes' : 'selected-no');
+  steps.forEach((step, i) => {
+    setTimeout(() => {
+      logs[i].classList.add('visible');
+      pctEl.textContent = step.pct;
+      if (i > 0) logs[i-1].classList.add('done');
+    }, step.delay);
+  });
 
-      card.classList.remove('answered-yes', 'answered-no');
-      card.classList.add(value ? 'answered-yes' : 'answered-no');
+  setTimeout(() => {
+    logs[3].classList.add('done');
+    showResult();
+  }, 2500);
+}
 
-      // hide warning
-      const cat = qId[0].toLowerCase();
-      const warn = document.getElementById('warn-' + cat);
-      if (warn) warn.classList.remove('show');
-    }
+/* ========== RESULT ========== */
+function showResult() {
+  // Compute scores
+  const negatives = {A:0, B:0, C:0};
+  QUESTIONS.forEach(q => {
+    if (answers[q.id] === false) negatives[q.cat]++;
+  });
 
-    // ---- Results ----
-    function showResults() {
-      const qs = categories.c;
-      const unanswered = qs.filter(q => answers[q] === undefined);
-      const warn = document.getElementById('warn-c');
+  const scores = {
+    A: Math.round((negatives.A / CAT_COUNTS.A) * 100),
+    B: Math.round((negatives.B / CAT_COUNTS.B) * 100),
+    C: Math.round((negatives.C / CAT_COUNTS.C) * 100),
+  };
+  const totalNeg = negatives.A + negatives.B + negatives.C;
+  const totalScore = Math.round((totalNeg / 20) * 100);
 
-      if (unanswered.length > 0) {
-        warn.classList.add('show');
-        const card = document.querySelector('[data-q="' + unanswered[0] + '"]');
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
+  // Determine main bottleneck
+  const sorted = Object.entries(scores).sort((a,b) => b[1] - a[1]);
+  const mainCat = sorted[0][0];
+  const mainScore = sorted[0][1];
+  const secondCat = sorted[1][0];
+  const secondScore = sorted[1][1];
+  const isComplex = (mainScore - secondScore) <= 8 && secondScore > 0;
 
-      computeAndRender();
-      showScreen('screen-results');
-    }
+  // Severity label
+  let severityLabel, severityClass;
+  if (totalScore <= 24) { severityLabel = '軽微'; severityClass = 'minor'; }
+  else if (totalScore <= 49) { severityLabel = '要改善'; severityClass = 'moderate'; }
+  else if (totalScore <= 74) { severityLabel = '高リスク'; severityClass = 'high'; }
+  else { severityLabel = '緊急'; severityClass = 'critical'; }
 
-    function computeAndRender() {
-      // Count × per category
-      const countX = cat => categories[cat].filter(q => answers[q] === false).length;
-      const xA = countX('a');
-      const xB = countX('b');
-      const xC = countX('c');
-      const total = xA + xB + xC;
+  showScreen('result');
 
-      // Percentage (for non-symmetric comparison)
-      const pctA = xA / 6;
-      const pctB = xB / 7;
-      const pctC = xC / 7;
+  // Print date
+  const now = new Date();
+  document.getElementById('printDate').textContent = now.getFullYear() + '/' + (now.getMonth()+1) + '/' + now.getDate() + ' 診断';
 
-      // Radar chart (inverted: more × = bigger = worse)
-      drawRadar(pctA, pctB, pctC);
+  // Title
+  const tmpl = RESULT_TEMPLATES[mainCat];
+  document.getElementById('resultTitle').textContent = tmpl.title;
 
-      // Count-up animation
-      animateCount('score-count', total);
+  // Severity badge
+  const badge = document.getElementById('severityBadge');
+  badge.className = 'severity-badge ' + severityClass;
+  badge.textContent = '総合停滞度: ' + severityLabel;
 
-      // Severity
-      const sev = document.getElementById('severity-container');
-      let sevLabel, sevClass;
-      if (total <= 3) { sevLabel = '軽傷'; sevClass = 'severity-light'; }
-      else if (total <= 8) { sevLabel = '中程度'; sevClass = 'severity-moderate'; }
-      else if (total <= 14) { sevLabel = '重症'; sevClass = 'severity-severe'; }
-      else { sevLabel = '全治'; sevClass = 'severity-critical'; }
-      sev.innerHTML = '<div class="severity-badge ' + sevClass + '">' + sevLabel + '</div>';
+  // Score hero - animate count up
+  animateCount('scoreHeroNum', totalScore, 800);
 
-      // Bottleneck
-      const bnCard = document.getElementById('bottleneck-card');
-      const maxPct = Math.max(pctA, pctB, pctC);
-      const diff = maxPct - Math.min(pctA, pctB, pctC);
+  // Bar chart - animate after short delay
+  setTimeout(() => {
+    document.getElementById('barA').style.width = scores.A + '%';
+    document.getElementById('barAVal').textContent = scores.A + '%';
+    document.getElementById('barB').style.width = scores.B + '%';
+    document.getElementById('barBVal').textContent = scores.B + '%';
+    document.getElementById('barC').style.width = scores.C + '%';
+    document.getElementById('barCVal').textContent = scores.C + '%';
+  }, 200);
 
-      let bnTitle, bnMsg, bnAction;
-      if (diff < 0.10 && total > 3) {
-        bnTitle = '全体的に構造がない';
-        bnMsg = '特定のカテゴリだけが弱いわけじゃない。全体的に構造が不在。1つずつ直すより丸ごと設計し直すほうが早い。';
-        bnAction = '個別で部分修正しても無理。構造ごと再設計が必要です。';
-      } else if (pctA >= pctB && pctA >= pctC) {
-        bnTitle = 'ボトルネック：商品設計';
-        bnMsg = '商品が固まっていない。土台がないから全部グラつく。';
-        bnAction = 'LPもSNSも後回し。まず「何を・誰に・いくらで」を固めるところからです。';
-      } else if (pctB >= pctA && pctB >= pctC) {
-        bnTitle = 'ボトルネック：導線設計';
-        bnMsg = '商品はあるけど、見せ方の順番が設計されていない。';
-        bnAction = '集客→教育→販売の導線を1本、紙に書いてみてください。ぼんやりは設計じゃない。';
-      } else {
-        bnTitle = 'ボトルネック：コンテンツ設計';
-        bnMsg = '導線はあるけど、コンテンツ自体に「売れる構造」がない。';
-        bnAction = 'LP9要素チェック + フックの設計から始めてみてください。';
-      }
+  // Next bottleneck
+  const nextEl = document.getElementById('nextBottleneck');
+  if (isComplex) {
+    nextEl.innerHTML = '次点ボトルネック: <strong>' + CAT_NAMES[secondCat] + '</strong>（差 ' + (mainScore - secondScore) + 'pt — 複合型）';
+  } else if (secondScore > 0) {
+    nextEl.innerHTML = '次点ボトルネック: <strong>' + CAT_NAMES[secondCat] + '</strong>';
+  } else {
+    nextEl.textContent = '';
+  }
 
-      bnCard.innerHTML = '<h3>' + bnTitle + '</h3><p>' + bnMsg + '</p><p class="action">' + bnAction + '</p>';
+  // Alert box - severity-dependent urgency message
+  const alertBox = document.getElementById('alertBox');
+  const alertTitle = document.getElementById('alertTitle');
+  const alertText = document.getElementById('alertText');
+  alertBox.className = 'alert-box';
 
-      // Breakdown cards
-      renderBreakdown(xA, xB, xC);
-    }
+  if (totalScore <= 24) {
+    alertBox.classList.add('warn');
+    alertTitle.innerHTML = '穴は小さいが、放置すると広がる';
+    alertText.innerHTML = '今の段階なら<strong>ピンポイントの修正で改善できる</strong>。ただ、構造の穴は自覚なく広がる。小さいうちに塞ぐほうが圧倒的にコストが低い。';
+  } else if (totalScore <= 49) {
+    alertBox.classList.add('warn');
+    alertTitle.innerHTML = '構造に複数の穴があります';
+    alertText.innerHTML = '売上が伸び悩んでいるのは能力の問題ではなく、<strong>構造の問題</strong>。穴が複数ある状態で部分修正しても、別の穴から流出し続ける。優先順位をつけて正しい順番で塞ぐ必要がある。';
+  } else if (totalScore <= 74) {
+    alertBox.classList.add('high');
+    alertTitle.innerHTML = '売上が構造的に止まっています';
+    alertText.innerHTML = '<strong>今の構造のまま努力を続けても、成果は出にくい。</strong>集客・教育・販売のどこかで大きく流出している状態。部分修正ではなく、設計の見直しが必要なレベル。';
+  } else {
+    alertBox.classList.add('critical');
+    alertTitle.innerHTML = '構造がほぼ機能していません';
+    alertText.innerHTML = '<strong>今の状態で動き続けることが、最大のリスクです。</strong>時間とコストをかけるほど消耗する構造になっている。1人で直すのは現実的に厳しい。プロの診断を受けるべき段階です。';
+  }
 
-    // ---- Radar Chart (SVG) ----
-    function drawRadar(pA, pB, pC) {
-      const svg = document.getElementById('radar-chart');
-      const cx = 180, cy = 150, r = 110;
+  // Explanation panel
+  document.getElementById('panelExplainText').textContent = tmpl.text;
 
-      // 3 vertices (top, bottom-left, bottom-right)
-      const angles = [-Math.PI/2, -Math.PI/2 + 2*Math.PI/3, -Math.PI/2 + 4*Math.PI/3];
-      const labels = ['商品設計', '導線設計', 'コンテンツ'];
-      const values = [pA, pB, pC];
+  // Consequence panel
+  const consList = document.getElementById('consequenceList');
+  consList.innerHTML = '';
+  tmpl.consequences.forEach(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    consList.appendChild(li);
+  });
 
-      function pt(angle, radius) {
-        return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
-      }
+  // Detail report
+  renderDetailReport(negatives, scores);
 
-      let html = '';
+  // Action list - top 3 by priority across all categories, prioritizing main bottleneck
+  const allPriority = [...PRIORITY[mainCat], ...PRIORITY[secondCat], ...PRIORITY[sorted[2][0]]];
+  const failedIds = allPriority.filter(id => answers[id] === false);
+  const top3 = failedIds.slice(0, 3);
 
-      // Grid lines
-      for (let i = 1; i <= 4; i++) {
-        const gr = r * i / 4;
-        const pts = angles.map(a => pt(a, gr));
-        html += '<polygon points="' + pts.map(p => p.join(',')).join(' ') + '" fill="none" stroke="rgba(155,143,212,0.1)" stroke-width="1"/>';
-      }
+  const actionList = document.getElementById('actionList');
+  actionList.innerHTML = '';
+  top3.forEach((id, i) => {
+    const li = document.createElement('li');
+    li.textContent = ACTION_TEXT[id];
+    li.style.animationDelay = (i * 0.12) + 's';
+    actionList.appendChild(li);
+  });
 
-      // Axis lines
-      angles.forEach(a => {
-        const [x, y] = pt(a, r);
-        html += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="rgba(155,143,212,0.15)" stroke-width="1"/>';
-      });
+  // Don't list
+  const dontList = document.getElementById('dontList');
+  dontList.innerHTML = '';
+  tmpl.dont.forEach(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    dontList.appendChild(li);
+  });
 
-      // Data polygon
-      const dataPts = values.map((v, i) => pt(angles[i], r * v));
-      html += '<polygon points="' + dataPts.map(p => p.join(',')).join(' ') + '" fill="rgba(248,113,113,0.15)" stroke="#F87171" stroke-width="2">';
-      html += '<animate attributeName="points" from="' + angles.map(_ => cx+','+cy).join(' ') + '" to="' + dataPts.map(p => p.join(',')).join(' ') + '" dur="0.8s" fill="freeze" calcMode="spline" keySplines="0.16 1 0.3 1"/>';
-      html += '</polygon>';
+  // Update CTA links with result params
+  updateCTALinks();
 
-      // Dots
-      dataPts.forEach(p => {
-        html += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#F87171" opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.3s" begin="0.6s" fill="freeze"/></circle>';
-      });
+  // Track result view
+  trackEvent('result_view', {
+    primary_bottleneck: CAT_NAMES[mainCat],
+    secondary_bottleneck: CAT_NAMES[secondCat],
+    total_score: totalScore,
+    score_a: scores.A,
+    score_b: scores.B,
+    score_c: scores.C,
+    severity: severityLabel,
+    is_complex: isComplex,
+  });
+}
 
-      // Labels
-      const labelOffsets = [[0, -16], [-24, 16], [24, 16]];
-      const labelAnchors = ['middle', 'end', 'start'];
-      labels.forEach((label, i) => {
-        const [x, y] = pt(angles[i], r + 24);
-        const pctText = Math.round(values[i] * 100) + '%';
-        html += '<text x="' + (x + labelOffsets[i][0]) + '" y="' + (y + labelOffsets[i][1]) + '" text-anchor="' + labelAnchors[i] + '" fill="#F0F0F0" font-size="13" font-weight="700" font-family="Noto Sans JP, sans-serif">' + label + '</text>';
-        html += '<text x="' + (x + labelOffsets[i][0]) + '" y="' + (y + labelOffsets[i][1] + 16) + '" text-anchor="' + labelAnchors[i] + '" fill="#F87171" font-size="12" font-weight="700" font-family="Manrope, sans-serif">×' + pctText + '</text>';
-      });
+function renderDetailReport(negatives, scores) {
+  const report = document.getElementById('detailReport');
+  const cats = [
+    {key:'A', name:'商品設計', color:'var(--cyan)'},
+    {key:'B', name:'導線設計', color:'var(--green)'},
+    {key:'C', name:'コンテンツ設計', color:'var(--warn)'},
+  ];
 
-      svg.innerHTML = html;
-    }
+  report.innerHTML = cats.map(cat => {
+    const qs = QUESTIONS.filter(q => q.cat === cat.key);
+    const neg = negatives[cat.key];
+    const total = CAT_COUNTS[cat.key];
+    const score = scores[cat.key];
+    let badgeClass = 'ok';
+    let badgeText = '良好';
+    if (score >= 50) { badgeClass = 'ng'; badgeText = '要注意'; }
+    else if (score >= 25) { badgeClass = 'mid'; badgeText = '改善余地あり'; }
 
-    // ---- Count-up animation ----
-    function animateCount(elId, target) {
-      const el = document.getElementById(elId);
-      let current = 0;
-      const duration = 1200;
-      const stepTime = Math.max(Math.floor(duration / target), 50);
-      if (target === 0) { el.textContent = '0'; return; }
+    const items = qs.map(q => {
+      const passed = answers[q.id] === true;
+      const icon = passed ? '○' : '×';
+      const iconClass = passed ? 'pass' : 'fail';
+      const textClass = passed ? '' : ' fail';
+      const impact = !passed && IMPACT_TEXT[q.id] ? '<div class="report-item-impact">→ ' + IMPACT_TEXT[q.id] + '</div>' : '';
+      return '<div class="report-item">' +
+        '<div class="report-icon ' + iconClass + '">' + icon + '</div>' +
+        '<div><div class="report-item-text' + textClass + '">' + q.text + '</div>' + impact + '</div>' +
+        '</div>';
+    }).join('');
 
-      const timer = setInterval(() => {
-        current++;
-        el.textContent = current;
-        if (current >= target) clearInterval(timer);
-      }, stepTime);
-    }
+    return '<div class="report-section">' +
+      '<div class="report-section-title">' + cat.name + '（× ' + neg + ' / ' + total + '）' +
+      '<span class="report-score-badge ' + badgeClass + '">' + badgeText + '</span></div>' +
+      items + '</div>';
+  }).join('');
+}
 
-    // ---- Breakdown Cards ----
-    function renderBreakdown(xA, xB, xC) {
-      const grid = document.getElementById('breakdown-grid');
-      const cats = [
-        { key: 'a', label: 'A: 商品設計', x: xA, total: 6, color: '#9B8FD4' },
-        { key: 'b', label: 'B: 導線設計', x: xB, total: 7, color: '#7DC4E4' },
-        { key: 'c', label: 'C: コンテンツ', x: xC, total: 7, color: '#F87171' }
-      ];
+function downloadPDF() {
+  // Build standalone print HTML in new window
+  const now = new Date();
+  const dateStr = now.getFullYear() + '/' + (now.getMonth()+1) + '/' + now.getDate();
 
-      grid.innerHTML = cats.map(cat => {
-        const pct = Math.round(cat.x / cat.total * 100);
-        const items = categories[cat.key].map(q => {
-          const ok = answers[q];
-          const iconClass = ok ? 'yes' : 'no';
-          const icon = ok ? '○' : '×';
-          return '<div class="breakdown-item"><span class="item-icon ' + iconClass + '">' + icon + '</span><span class="item-text">' + questionLabels[q] + '</span></div>';
-        }).join('');
+  // Gather result data
+  const negatives = {A:0, B:0, C:0};
+  QUESTIONS.forEach(q => { if (answers[q.id] === false) negatives[q.cat]++; });
+  const scores = {
+    A: Math.round((negatives.A / CAT_COUNTS.A) * 100),
+    B: Math.round((negatives.B / CAT_COUNTS.B) * 100),
+    C: Math.round((negatives.C / CAT_COUNTS.C) * 100),
+  };
+  const totalNeg = negatives.A + negatives.B + negatives.C;
+  const totalScore = Math.round((totalNeg / 20) * 100);
+  const sorted = Object.entries(scores).sort((a,b) => b[1] - a[1]);
+  const mainCat = sorted[0][0];
+  const tmpl = RESULT_TEMPLATES[mainCat];
 
-        return '<div class="breakdown-card">' +
-          '<h4>' + cat.label + '</h4>' +
-          '<div class="breakdown-score">' + cat.x + '<span style="font-size:16px;color:var(--text-muted)"> / ' + cat.total + '</span></div>' +
-          '<div class="breakdown-bar"><div class="breakdown-fill" style="width:' + pct + '%;background:' + cat.color + '"></div></div>' +
-          '<div class="breakdown-items">' + items + '</div>' +
-          '</div>';
-      }).join('');
-    }
-  </script>
+  let sevLabel;
+  if (totalScore <= 24) sevLabel = '軽微';
+  else if (totalScore <= 49) sevLabel = '要改善';
+  else if (totalScore <= 74) sevLabel = '高リスク';
+  else sevLabel = '緊急';
 
+  // Build detail rows
+  const cats = [{key:'A',name:'商品設計'},{key:'B',name:'導線設計'},{key:'C',name:'コンテンツ設計'}];
+  let detailHTML = '';
+  cats.forEach(cat => {
+    const qs = QUESTIONS.filter(q => q.cat === cat.key);
+    const neg = negatives[cat.key];
+    const total = CAT_COUNTS[cat.key];
+    const sc = scores[cat.key];
+    let badge = '良好', badgeColor = '#059669';
+    if (sc >= 50) { badge = '要注意'; badgeColor = '#dc2626'; }
+    else if (sc >= 25) { badge = '改善余地あり'; badgeColor = '#d97706'; }
+
+    detailHTML += '<div style="margin-bottom:20px"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e5e7eb;padding-bottom:6px;margin-bottom:10px"><strong>' + cat.name + '（× ' + neg + ' / ' + total + '）</strong><span style="font-size:11px;padding:2px 10px;border-radius:20px;border:1px solid ' + badgeColor + ';color:' + badgeColor + '">' + badge + '</span></div>';
+    qs.forEach(q => {
+      const passed = answers[q.id] === true;
+      const icon = passed ? '○' : '×';
+      const color = passed ? '#059669' : '#dc2626';
+      const impact = !passed && IMPACT_TEXT[q.id] ? '<div style="font-size:11px;color:#dc2626;margin-top:2px">→ ' + IMPACT_TEXT[q.id] + '</div>' : '';
+      detailHTML += '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #f3f4f6"><span style="flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:' + (passed ? '#ecfdf5' : '#fef2f2') + ';color:' + color + '">' + icon + '</span><div><div style="font-size:13px;color:' + (passed ? '#666' : '#111') + '">' + q.text + '</div>' + impact + '</div></div>';
+    });
+    detailHTML += '</div>';
+  });
+
+  // Consequence list
+  let consHTML = tmpl.consequences.map(t => '<li style="padding:4px 0;padding-left:16px;position:relative;font-size:13px;color:#555"><span style="position:absolute;left:0">•</span>' + t + '</li>').join('');
+
+  // Action list
+  const allPriority = [...PRIORITY[mainCat], ...PRIORITY[sorted[1][0]], ...PRIORITY[sorted[2][0]]];
+  const failedIds = allPriority.filter(id => answers[id] === false);
+  const top3 = failedIds.slice(0, 3);
+  let actHTML = top3.map((id,i) => '<li style="padding:6px 0;font-size:13px;color:#111">' + (i+1) + '. ' + ACTION_TEXT[id] + '</li>').join('');
+
+  let dontHTML = tmpl.dont.map(t => '<li style="padding:4px 0;font-size:13px;color:#555">— ' + t + '</li>').join('');
+
+  // Bar chart HTML
+  function bar(label, score, color) {
+    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:80px;text-align:right;font-size:12px;color:#666">' + label + '</div><div style="flex:1;height:20px;background:#e5e7eb;border-radius:4px;overflow:hidden"><div style="height:100%;width:' + score + '%;background:' + color + ';border-radius:4px"></div></div><div style="width:36px;font-size:13px;font-weight:700">' + score + '%</div></div>';
+  }
+
+  const html = '<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>売上ボトルネック・スキャン — 診断レポート</title><style>@page{size:A4;margin:20mm 15mm}body{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;color:#222;line-height:1.7;font-size:13px;max-width:680px;margin:0 auto}h1{font-size:18px;text-align:center;margin-bottom:4px}h2{font-size:15px;margin:20px 0 10px;padding-bottom:6px;border-bottom:2px solid #0088aa}ul{list-style:none;margin:0;padding:0}.panel{border:1px solid #ddd;border-radius:8px;padding:16px;margin-bottom:14px;page-break-inside:avoid;break-inside:avoid}</style></head><body>' +
+    '<h1>売上ボトルネック・スキャン — 診断レポート</h1>' +
+    '<p style="text-align:center;color:#888;font-size:12px;margin-bottom:24px">' + dateStr + ' 診断</p>' +
+
+    '<div style="text-align:center;margin-bottom:20px"><div style="font-size:48px;font-weight:900;color:#0088aa">' + totalScore + '<span style="font-size:16px;color:#888">%</span></div><div style="font-size:12px;color:#888">総合停滞度</div><div style="display:inline-block;margin-top:8px;padding:4px 16px;border-radius:20px;border:1px solid #888;font-size:12px;font-weight:600">' + sevLabel + '</div></div>' +
+
+    '<div class="panel">' + bar('商品設計', scores.A, '#0088aa') + bar('導線設計', scores.B, '#059669') + bar('コンテンツ', scores.C, '#d97706') + '</div>' +
+
+    '<div class="panel"><h2 style="border:none;margin-top:0;padding:0;margin-bottom:8px">' + tmpl.title + '</h2><p style="font-size:13px;color:#555">' + tmpl.text + '</p></div>' +
+
+    '<div class="panel"><h2 style="border:none;margin-top:0;padding:0;margin-bottom:8px">この状態が続くと</h2><ul>' + consHTML + '</ul></div>' +
+
+    '<h2>詳細レポート</h2>' + detailHTML +
+
+    '<div class="panel"><h2 style="border:none;margin-top:0;padding:0;margin-bottom:8px">最初に直すべき3つ</h2><ul>' + actHTML + '</ul></div>' +
+
+    '<div class="panel"><h2 style="border:none;margin-top:0;padding:0;margin-bottom:8px">いま増やさなくていいこと</h2><ul>' + dontHTML + '</ul></div>' +
+
+    '<div style="text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#888">売上ボトルネック・スキャン — 無料診断のお申し込みはLINEから</div>' +
+    '</body></html>';
+
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+  setTimeout(() => { w.print(); }, 300);
+}
+
+function animateCount(elId, target, duration) {
+  const el = document.getElementById(elId);
+  const start = performance.now();
+  function tick(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+    el.textContent = Math.round(target * eased);
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ========== RESTART ========== */
+function restart() {
+  answers = {};
+  currentIndex = 0;
+  sessionStorage.removeItem('bn_answers');
+  sessionStorage.removeItem('bn_index');
+  sessionStorage.removeItem('bn_inter_ab');
+  sessionStorage.removeItem('bn_inter_bc');
+
+  // Reset bar widths
+  document.getElementById('barA').style.width = '0%';
+  document.getElementById('barB').style.width = '0%';
+  document.getElementById('barC').style.width = '0%';
+
+  showScreen('hero');
+}
+
+/* ========== CTA LINK WITH RESULT PARAMS ========== */
+function updateCTALinks() {
+  const negatives = {A:0, B:0, C:0};
+  QUESTIONS.forEach(q => { if (answers[q.id] === false) negatives[q.cat]++; });
+  const totalNeg = negatives.A + negatives.B + negatives.C;
+  const totalScore = Math.round((totalNeg / 20) * 100);
+  const scores = {
+    A: Math.round((negatives.A / CAT_COUNTS.A) * 100),
+    B: Math.round((negatives.B / CAT_COUNTS.B) * 100),
+    C: Math.round((negatives.C / CAT_COUNTS.C) * 100),
+  };
+  const sorted = Object.entries(scores).sort((a,b) => b[1] - a[1]);
+  const mainCat = sorted[0][0];
+
+  const base = 'https://utage-system.com/line/open/dkaLs35Czf9t?mtid=BIsaAUCCklom';
+  const params = '&bn=' + CAT_NAMES[mainCat] + '&score=' + totalScore + '&a=' + scores.A + '&b=' + scores.B + '&c=' + scores.C;
+  document.querySelectorAll('.cta-link').forEach(a => {
+    a.href = base + encodeURI(params);
+  });
+}
+
+/* ========== ANALYTICS (localStorage log) ========== */
+function trackEvent(name, data) {
+  try {
+    const log = JSON.parse(localStorage.getItem('bn_analytics') || '[]');
+    log.push({
+      event: name,
+      ts: new Date().toISOString(),
+      device: window.innerWidth <= 768 ? 'mobile' : 'desktop',
+      ...data
+    });
+    localStorage.setItem('bn_analytics', JSON.stringify(log));
+  } catch(e) {}
+  // If GA4 is loaded, also send there
+  if (typeof gtag === 'function') {
+    gtag('event', name, data);
+  }
+}
+
+function trackCTA() {
+  const negatives = {A:0, B:0, C:0};
+  QUESTIONS.forEach(q => { if (answers[q.id] === false) negatives[q.cat]++; });
+  const totalScore = Math.round(((negatives.A + negatives.B + negatives.C) / 20) * 100);
+  const scores = {
+    A: Math.round((negatives.A / CAT_COUNTS.A) * 100),
+    B: Math.round((negatives.B / CAT_COUNTS.B) * 100),
+    C: Math.round((negatives.C / CAT_COUNTS.C) * 100),
+  };
+  const sorted = Object.entries(scores).sort((a,b) => b[1] - a[1]);
+  trackEvent('cta_click', {
+    primary_bottleneck: CAT_NAMES[sorted[0][0]],
+    total_score: totalScore,
+    score_a: scores.A,
+    score_b: scores.B,
+    score_c: scores.C,
+  });
+}
+
+/* ========== INIT ========== */
+trackEvent('page_view', {});
+loadState();
+if (Object.keys(answers).length > 0 && currentIndex > 0) {
+  if (currentIndex >= QUESTIONS.length) {
+    runAnalysis();
+  } else {
+    showQuestion();
+  }
+}
+</script>
+</body>
+</html>
 </body>
 </html>
